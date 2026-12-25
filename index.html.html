@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Penjelajah Cilik: Misi Selamat dari Bencana Alam</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (kartun/game) & Nunito (mudah dibaca anak SD) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           PENGATURAN FONT & DASAR GAME
+           ========================================= */
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background-color: #0f291e;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* =========================================
+           ANIMASI LINGKUNGAN PETUALANGAN
+           ========================================= */
+        @keyframes cloudMove {
+            0% { transform: translateX(-150px); }
+            100% { transform: translateX(110vw); }
+        }
+
+        @keyframes birdFly {
+            0% { transform: translate(-10vw, 10px) scale(0.8); }
+            50% { transform: translate(50vw, -18px) scale(1); }
+            100% { transform: translate(115vw, 5px) scale(0.85); }
+        }
+
+        @keyframes wingFlap {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(-0.6); }
+        }
+
+        @keyframes leafFall {
+            0% { transform: translate(0, -10vh) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.9; }
+            100% { transform: translate(120px, 105vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes floatCharacter {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.5), 0 8px 0 #b45309; }
+            50% { box-shadow: 0 0 38px rgba(251, 191, 36, 0.9), 0 8px 0 #b45309; }
+        }
+
+        @keyframes sunRay {
+            0%, 100% { opacity: 0.18; transform: rotate(0deg); }
+            50% { opacity: 0.32; transform: rotate(4deg); }
+        }
+
+        @keyframes smokeRise {
+            0% { transform: translateY(0) scale(0.6); opacity: 0.7; }
+            100% { transform: translateY(-45px) scale(1.6); opacity: 0; }
+        }
+
+        @keyframes fadeInScale {
+            0% { opacity: 0; transform: scale(0.96) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .anim-cloud-1 { animation: cloudMove 34s linear infinite; }
+        .anim-cloud-2 { animation: cloudMove 48s linear infinite -18s; }
+        .anim-cloud-3 { animation: cloudMove 28s linear infinite -9s; }
+        .anim-bird-1 { animation: birdFly 18s linear infinite; }
+        .anim-bird-2 { animation: birdFly 24s linear infinite -10s; }
+        .anim-wing { transform-origin: center; animation: wingFlap 0.45s ease-in-out infinite; }
+        .anim-float { animation: floatCharacter 3.2s ease-in-out infinite; }
+        .anim-float-delay { animation: floatCharacter 3.6s ease-in-out infinite -1.5s; }
+        .anim-sunray { animation: sunRay 6s ease-in-out infinite; transform-origin: top center; }
+        .anim-smoke { animation: smokeRise 3s ease-out infinite; }
+        .anim-page { animation: fadeInScale 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        .leaf {
+            position: absolute;
+            top: -5%;
+            pointer-events: none;
+            animation: leafFall linear infinite;
+        }
+
+        /* =========================================
+           GAYA TOMBOL 3D GAME PETUALANGAN
+           ========================================= */
+        .btn-adventure-gold {
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #451a03;
+            border: 4px solid #fffbeb;
+            border-radius: 9999px;
+            box-shadow: 0 8px 0 #b45309, 0 15px 25px rgba(0, 0, 0, 0.35);
+            transition: all 0.15s ease;
+            animation: pulseGlow 2.4s ease-in-out infinite;
+        }
+        .btn-adventure-gold:hover {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.05);
+        }
+        .btn-adventure-gold:active {
+            transform: translateY(5px) scale(0.98);
+            box-shadow: 0 3px 0 #b45309, 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-3d-green {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #ffffff;
+            border: 3px solid #dcfce7;
+            border-radius: 1rem;
+            box-shadow: 0 6px 0 #14532d, 0 10px 18px rgba(0,0,0,0.25);
+            transition: all 0.15s ease;
+        }
+        .btn-3d-green:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+        .btn-3d-green:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #14532d;
+        }
+
+        .btn-3d-wood {
+            background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+            color: #fef3c7;
+            border: 3px solid #fde68a;
+            border-radius: 1rem;
+            box-shadow: 0 6px 0 #451a03, 0 10px 18px rgba(0,0,0,0.25);
+            transition: all 0.15s ease;
+        }
+        .btn-3d-wood:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+        .btn-3d-wood:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #451a03;
+        }
+
+        .btn-3d-blue {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff;
+            border: 3px solid #e0f2fe;
+            border-radius: 1rem;
+            box-shadow: 0 6px 0 #075985, 0 10px 18px rgba(0,0,0,0.25);
+            transition: all 0.15s ease;
+        }
+        .btn-3d-blue:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-3d-blue:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #075985;
+        }
+
+        .btn-disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+
+        /* Papan Kayu / Perkamen */
+        .board-parchment {
+            background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+            border: 6px solid #78350f;
+            box-shadow: inset 0 0 24px rgba(180, 83, 9, 0.25), 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .text-stroke-title {
+            text-shadow:
+                0 4px 0 #451a03,
+                0 8px 18px rgba(0, 0, 0, 0.5),
+                -2px -2px 0 #78350f,
+                2px -2px 0 #78350f,
+                -2px 2px 0 #78350f,
+                2px 2px 0 #78350f;
+        }
+
+        /* Pilihan Jawaban Kuis */
+        .option-card {
+            transition: all 0.18s ease;
+            border: 3px solid #d97706;
+            background: #ffffff;
+            box-shadow: 0 4px 0 #b45309;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            background: #fef9c3;
+            border-color: #f59e0b;
+        }
+        .option-card.selected {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #0284c7;
+            box-shadow: 0 4px 0 #0369a1;
+            transform: scale(1.01);
+        }
+        .option-card.selected .option-badge {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        /* Halaman tersembunyi */
+        .page-section {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+        }
+        .page-section.active {
+            display: flex;
+        }
+        .has-topnav {
+            padding-top: 4.75rem !important;
+        }
+        /* Animasi Kartu Match Game */
+        .match-card {
+            transition: all 0.2s ease;
+            border: 3px solid #d97706;
+            background: #fffbeb;
+            box-shadow: 0 4px 0 #b45309;
+        }
+        .match-card:hover:not(.matched) {
+            transform: translateY(-2px);
+            background: #fef3c7;
+        }
+        .match-card.selected {
+            background: #dbeafe;
+            border-color: #0284c7;
+            box-shadow: 0 4px 0 #0369a1;
+            transform: scale(1.02);
+        }
+        .match-card.matched {
+            background: #dcfce7;
+            border-color: #16a34a;
+            box-shadow: 0 2px 0 #15803d;
+            opacity: 0.85;
+            cursor: default;
+        }
+        @keyframes popMatch {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .anim-pop { animation: popMatch 0.35s ease; }
+
+        /* Cetak Papan Peringkat */
+        @media print {
+            #global-nav, .no-print { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .board-parchment { border: 2px solid #000 !important; box-shadow: none !important; background: #fff !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- ========================================================
+         NAVIGASI UTAMA GLOBAL (Tersembunyi di Beranda)
+         ======================================================== -->
+    <nav id="global-nav" class="hidden fixed top-0 left-0 right-0 z-50 bg-emerald-950/95 backdrop-blur-md border-b-4 border-amber-400 shadow-xl">
+        <div class="max-w-7xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+            <a href="#beranda" onclick="navigateTo('page-home', event)" class="flex items-center gap-2 font-game font-bold text-amber-300 text-sm sm:text-base whitespace-nowrap">
+                <span>🧭</span> <span class="hidden sm:inline">Penjelajah Cilik</span>
+            </a>
+            <div class="flex items-center gap-1 overflow-x-auto py-0.5 text-xs sm:text-sm font-game font-bold">
+                <button onclick="navigateTo('page-home')" class="nav-btn px-2.5 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-800 whitespace-nowrap cursor-pointer">🏠 Beranda</button>
+                <button onclick="navigateTo('page-objectives')" class="nav-btn px-2.5 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-800 whitespace-nowrap cursor-pointer">🎯 Tujuan</button>
+                <button onclick="navigateTo('page-quiz')" class="nav-btn px-2.5 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-800 whitespace-nowrap cursor-pointer">📝 Diagnostik</button>
+                <button onclick="navigateTo('page-explore')" class="nav-btn px-2.5 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-800 whitespace-nowrap cursor-pointer">📚 Materi</button>
+                <button onclick="openArenaWithCheck()" class="nav-btn px-2.5 py-1.5 rounded-lg bg-amber-500 text-amber-950 hover:bg-amber-400 whitespace-nowrap cursor-pointer shadow">🎮 Arena Game</button>
+                <button onclick="navigateTo('page-leaderboard')" class="nav-btn px-2.5 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-800 whitespace-nowrap cursor-pointer">🏆 Peringkat</button>
+                <button onclick="navigateTo('page-learning-results')" class="nav-btn px-2.5 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-800 whitespace-nowrap cursor-pointer">📊 Hasil</button>
+                <button onclick="navigateTo('page-developer')" class="nav-btn px-2.5 py-1.5 rounded-lg text-amber-100 hover:bg-emerald-800 whitespace-nowrap cursor-pointer">👩‍🎓 Pengembang</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================================
+         HALAMAN 1: BERANDA (SPLASH SCREEN)
+         HANYA ADA 1 TOMBOL UTAMA: [ MULAI PETUALANGAN ]
+         ======================================================== -->
+    <section id="page-home" class="page-section active flex-col items-center justify-between overflow-hidden relative bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-300">
+
+        <!-- Layer Awan & Burung -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+            <!-- Sinar Matahari Menembus Hutan -->
+            <div class="anim-sunray absolute -top-24 left-1/4 w-48 h-[130vh] bg-gradient-to-b from-yellow-100/70 to-transparent -rotate-12 blur-sm"></div>
+            <div class="anim-sunray absolute -top-24 left-1/2 w-64 h-[130vh] bg-gradient-to-b from-amber-100/50 to-transparent rotate-6 blur-md"></div>
+
+            <!-- Matahari -->
+            <div class="absolute top-6 right-8 sm:right-20 w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-yellow-200 to-amber-400 shadow-[0_0_60px_rgba(253,224,71,0.9)]"></div>
+
+            <!-- Awan Kartun -->
+            <svg class="anim-cloud-1 absolute top-10 w-36 sm:w-48 opacity-90" viewBox="0 0 200 80">
+                <path d="M30 60 H165 C180 60 190 50 185 37 C180 24 165 20 155 24 C150 8 125 0 105 10 C90 2 65 8 58 26 C40 24 22 34 22 48 C22 55 25 60 30 60Z" fill="#ffffff"/>
+            </svg>
+            <svg class="anim-cloud-2 absolute top-24 w-28 sm:w-40 opacity-80" viewBox="0 0 200 80">
+                <path d="M30 60 H165 C180 60 190 50 185 37 C180 24 165 20 155 24 C150 8 125 0 105 10 C90 2 65 8 58 26 C40 24 22 34 22 48 C22 55 25 60 30 60Z" fill="#f0f9ff"/>
+            </svg>
+            <svg class="anim-cloud-3 absolute top-16 w-24 sm:w-32 opacity-75" viewBox="0 0 200 80">
+                <path d="M30 60 H165 C180 60 190 50 185 37 C180 24 165 20 155 24 C150 8 125 0 105 10 C90 2 65 8 58 26 C40 24 22 34 22 48 C22 55 25 60 30 60Z" fill="#ffffff"/>
+            </svg>
+
+            <!-- Burung Terbang -->
+            <svg class="anim-bird-1 absolute top-20 w-10 h-6" viewBox="0 0 50 25">
+                <path class="anim-wing" d="M2 15 Q14 2 25 14 Q36 2 48 15" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <svg class="anim-bird-2 absolute top-32 w-8 h-5" viewBox="0 0 50 25">
+                <path class="anim-wing" d="M2 15 Q14 2 25 14 Q36 2 48 15" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <!-- Layer Daun Jatuh (Diisi oleh JS) -->
+        <div id="leaves-container" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+        <!-- Latar Belakang Pemandangan Hutan Tropis, Gunung & Gerbang Petualangan (SVG Full) -->
+        <svg class="absolute bottom-0 left-0 w-full h-[68vh] sm:h-[74vh] object-cover z-10 pointer-events-none" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMax slice">
+            <defs>
+                <linearGradient id="mtnBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b82f6"/>
+                    <stop offset="100%" stop-color="#1e40af"/>
+                </linearGradient>
+                <linearGradient id="volcanoGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#475569"/>
+                    <stop offset="60%" stop-color="#334155"/>
+                    <stop offset="100%" stop-color="#065f46"/>
+                </linearGradient>
+                <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#22c55e"/>
+                    <stop offset="100%" stop-color="#15803d"/>
+                </linearGradient>
+                <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#16a34a"/>
+                    <stop offset="100%" stop-color="#14532d"/>
+                </linearGradient>
+                <linearGradient id="pathGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fde68a"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Asap Gunung Berapi di Kejauhan -->
+            <g class="anim-smoke" transform="translate(720, 115)">
+                <circle cx="0" cy="0" r="24" fill="#cbd5e1" opacity="0.7"/>
+                <circle cx="22" cy="-16" r="18" fill="#e2e8f0" opacity="0.6"/>
+            </g>
+
+            <!-- Pegunungan Jauh -->
+            <path d="M-20 420 L260 170 L520 390 L720 120 L950 380 L1180 180 L1460 420 V700 H-20 Z" fill="url(#mtnBack)" opacity="0.55"/>
+            <!-- Gunung Berapi Utama di Belakang -->
+            <path d="M460 460 L675 125 L765 125 L980 460 Z" fill="url(#volcanoGrad)"/>
+            <path d="M675 125 Q720 155 765 125 L780 150 Q720 180 660 150 Z" fill="#ea580c" opacity="0.6"/>
+
+            <!-- Perbukitan Hutan Tropis Tengah -->
+            <path d="M-20 430 Q300 300 620 440 T1460 400 V700 H-20 Z" fill="url(#hillMid)"/>
+
+            <!-- Pepohonan Kiri & Kanan Jauh -->
+            <g fill="#065f46">
+                <circle cx="110" cy="390" r="65"/><circle cx="180" cy="400" r="55"/><circle cx="50" cy="420" r="70"/>
+                <circle cx="1290" cy="380" r="68"/><circle cx="1370" cy="400" r="75"/><circle cx="1210" cy="410" r="52"/>
+            </g>
+
+            <!-- Perbukitan Depan -->
+            <path d="M-20 510 Q380 440 720 500 Q1080 560 1460 470 V700 H-20 Z" fill="url(#hillFront)"/>
+
+            <!-- Jalan Setapak Menuju Gerbang Petualangan -->
+            <path d="M650 475 L790 475 L960 700 L480 700 Z" fill="url(#pathGrad)"/>
+            <path d="M665 480 L775 480 L900 700 L540 700 Z" fill="#fcd34d" opacity="0.5"/>
+
+            <!-- Gerbang Kayu Petualangan -->
+            <g transform="translate(555, 290)">
+                <!-- Tiang Kiri & Kanan -->
+                <rect x="25" y="45" width="32" height="190" rx="6" fill="#78350f" stroke="#451a03" stroke-width="4"/>
+                <rect x="273" y="45" width="32" height="190" rx="6" fill="#78350f" stroke="#451a03" stroke-width="4"/>
+                <!-- Atap / Palang Gerbang -->
+                <path d="M-10 55 L165 0 L340 55 L325 85 L165 38 L5 85 Z" fill="#92400e" stroke="#451a03" stroke-width="4"/>
+                <rect x="12" y="55" width="306" height="28" rx="8" fill="#b45309" stroke="#451a03" stroke-width="3"/>
+                <!-- Tanaman Rambat -->
+                <path d="M40 75 Q30 120 48 160" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+                <path d="M290 75 Q305 115 285 155" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+            </g>
+
+            <!-- Pohon Tropis Besar di Sisi Kiri Depan -->
+            <g transform="translate(40, 220)">
+                <rect x="45" y="210" width="44" height="220" rx="10" fill="#713f12"/>
+                <circle cx="65" cy="180" r="85" fill="#15803d"/>
+                <circle cx="20" cy="150" r="65" fill="#16a34a"/>
+                <circle cx="115" cy="155" r="70" fill="#22c55e"/>
+                <circle cx="70" cy="115" r="62" fill="#4ade80"/>
+            </g>
+
+            <!-- Pohon Tropis Besar di Sisi Kanan Depan -->
+            <g transform="translate(1250, 210)">
+                <rect x="55" y="220" width="46" height="230" rx="10" fill="#713f12"/>
+                <circle cx="75" cy="185" r="88" fill="#15803d"/>
+                <circle cx="125" cy="155" r="68" fill="#16a34a"/>
+                <circle cx="30" cy="160" r="72" fill="#22c55e"/>
+                <circle cx="80" cy="120" r="60" fill="#4ade80"/>
+            </g>
+
+            <!-- Semak & Bunga Tropis Bawah -->
+            <g>
+                <circle cx="260" cy="670" r="55" fill="#15803d"/>
+                <circle cx="320" cy="685" r="45" fill="#22c55e"/>
+                <circle cx="1140" cy="675" r="55" fill="#15803d"/>
+                <circle cx="1080" cy="690" r="45" fill="#22c55e"/>
+                <!-- Bunga kecil -->
+                <circle cx="275" cy="645" r="7" fill="#f43f5e"/>
+                <circle cx="330" cy="660" r="6" fill="#fde047"/>
+                <circle cx="1120" cy="650" r="7" fill="#f472b6"/>
+                <circle cx="1070" cy="665" r="6" fill="#fde047"/>
+            </g>
+        </svg>
+
+        <!-- Konten Utama Beranda (Judul + Karakter Mirah & Redana + 1 Tombol) -->
+        <div class="relative z-30 w-full max-w-5xl mx-auto px-4 pt-8 sm:pt-12 pb-6 flex flex-col items-center justify-between min-h-screen">
+
+            <!-- Judul Besar -->
+            <div class="text-center mt-2 sm:mt-4">
+                <span class="inline-block bg-emerald-800/85 text-amber-300 font-game text-xs sm:text-sm tracking-widest px-4 py-1.5 rounded-full border-2 border-amber-300 shadow-lg mb-3">
+                    IPAS KELAS V SD • PERISTIWA ALAM
+                </span>
+                <h1 class="font-game font-bold text-3xl sm:text-5xl md:text-6xl text-amber-300 text-stroke-title leading-tight tracking-wide">
+                    PETUALANGAN<br>PENJELAJAH CILIK
+                </h1>
+                <div class="inline-block mt-3 bg-gradient-to-r from-orange-600 via-amber-500 to-orange-600 text-white font-game font-semibold text-base sm:text-xl md:text-2xl px-6 py-2 rounded-2xl border-2 border-yellow-200 shadow-xl">
+                    MISI SELAMAT DARI BENCANA ALAM
+                </div>
+            </div>
+
+            <!-- Karakter Mirah & Redana Berdiri di Depan Gerbang -->
+            <div class="flex items-end justify-center gap-6 sm:gap-16 my-auto pt-4">
+                <!-- Karakter Mirah -->
+                <div class="anim-float flex flex-col items-center">
+                    <div class="bg-white/95 text-emerald-900 font-game font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-md border-2 border-emerald-500 mb-1">
+                        Mirah
+                    </div>
+                    <svg class="w-28 h-44 sm:w-36 sm:h-52 drop-shadow-2xl" viewBox="0 0 140 210">
+                        <!-- Tas Ransel -->
+                        <rect x="28" y="95" width="84" height="62" rx="18" fill="#0284c7" stroke="#0c4a6e" stroke-width="4"/>
+                        <!-- Sepatu Bot -->
+                        <rect x="42" y="176" width="22" height="24" rx="8" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                        <rect x="76" y="176" width="22" height="24" rx="8" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+                        <!-- Celana Petualangan -->
+                        <rect x="44" y="142" width="20" height="40" rx="6" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+                        <rect x="76" y="142" width="20" height="40" rx="6" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+                        <!-- Baju Petualangan -->
+                        <path d="M40 94 L100 94 L106 146 L34 146 Z" fill="#10b981" stroke="#065f46" stroke-width="3.5"/>
+                        <rect x="66" y="96" width="8" height="48" fill="#065f46" opacity="0.35"/>
+                        <!-- Tali Ransel -->
+                        <rect x="46" y="94" width="10" height="44" rx="4" fill="#0369a1"/>
+                        <rect x="84" y="94" width="10" height="44" rx="4" fill="#0369a1"/>
+                        <!-- Syal Kuning -->
+                        <path d="M48 94 Q70 108 92 94 L88 106 Q70 116 52 106 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+                        <!-- Lengan Kiri & Kanan (Melambai) -->
+                        <path d="M40 102 Q20 118 28 136" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+                        <circle cx="28" cy="136" r="9" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                        <path d="M100 102 Q122 86 118 68" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+                        <circle cx="118" cy="68" r="9" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                        <!-- Rambut Kuncir -->
+                        <circle cx="32" cy="68" r="14" fill="#451a03"/>
+                        <circle cx="108" cy="68" r="14" fill="#451a03"/>
+                        <!-- Kepala -->
+                        <circle cx="70" cy="64" r="30" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+                        <!-- Poni Rambut -->
+                        <path d="M40 58 Q70 30 100 58 Q85 45 70 50 Q55 45 40 58 Z" fill="#451a03"/>
+                        <!-- Mata & Senyum Ceria -->
+                        <circle cx="59" cy="63" r="4.5" fill="#1e293b"/>
+                        <circle cx="81" cy="63" r="4.5" fill="#1e293b"/>
+                        <circle cx="57.5" cy="61.5" r="1.5" fill="#ffffff"/>
+                        <circle cx="79.5" cy="61.5" r="1.5" fill="#ffffff"/>
+                        <circle cx="51" cy="71" r="4" fill="#fb7185" opacity="0.5"/>
+                        <circle cx="89" cy="71" r="4" fill="#fb7185" opacity="0.5"/>
+                        <path d="M61 74 Q70 84 79 74" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Topi Penjelajah -->
+                        <ellipse cx="70" cy="40" rx="44" ry="11" fill="#eab308" stroke="#713f12" stroke-width="3"/>
+                        <path d="M42 40 Q42 12 70 12 Q98 12 98 40 Z" fill="#facc15" stroke="#713f12" stroke-width="3"/>
+                        <rect x="42" y="33" width="56" height="7" fill="#dc2626"/>
+                    </svg>
+                </div>
+
+                <!-- Karakter Redana -->
+                <div class="anim-float-delay flex flex-col items-center">
+                    <div class="bg-white/95 text-sky-900 font-game font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-md border-2 border-sky-500 mb-1">
+                        Redana
+                    </div>
+                    <svg class="w-28 h-44 sm:w-36 sm:h-52 drop-shadow-2xl" viewBox="0 0 140 210">
+                        <!-- Tas Ransel -->
+                        <rect x="28" y="95" width="84" height="62" rx="16" fill="#ea580c" stroke="#7c2d12" stroke-width="4"/>
+                        <!-- Sepatu Bot -->
+                        <rect x="42" y="176" width="22" height="24" rx="8" fill="#451a03" stroke="#1e293b" stroke-width="3"/>
+                        <rect x="76" y="176" width="22" height="24" rx="8" fill="#451a03" stroke="#1e293b" stroke-width="3"/>
+                        <!-- Celana Petualangan -->
+                        <rect x="44" y="142" width="20" height="40" rx="6" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+                        <rect x="76" y="142" width="20" height="40" rx="6" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+                        <!-- Jaket / Baju Petualangan -->
+                        <path d="M38 94 L102 94 L106 146 L34 146 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="3.5"/>
+                        <rect x="65" y="94" width="10" height="52" fill="#e0f2fe"/>
+                        <!-- Tali Ransel -->
+                        <rect x="46" y="94" width="9" height="44" rx="4" fill="#c2410c"/>
+                        <rect x="85" y="94" width="9" height="44" rx="4" fill="#c2410c"/>
+                        <!-- Lengan Kiri (Memegang Kompas/Teropong) & Kanan -->
+                        <path d="M38 102 Q18 118 26 134" fill="none" stroke="#0ea5e9" stroke-width="14" stroke-linecap="round"/>
+                        <circle cx="26" cy="134" r="9" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                        <path d="M102 102 Q122 118 114 134" fill="none" stroke="#0ea5e9" stroke-width="14" stroke-linecap="round"/>
+                        <circle cx="114" cy="134" r="9" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                        <!-- Kepala -->
+                        <circle cx="70" cy="64" r="30" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+                        <!-- Rambut -->
+                        <path d="M40 58 Q45 28 70 30 Q95 28 100 58 Q85 45 70 46 Q55 45 40 58 Z" fill="#1e293b"/>
+                        <!-- Mata & Senyum Ramah -->
+                        <circle cx="59" cy="63" r="4.5" fill="#1e293b"/>
+                        <circle cx="81" cy="63" r="4.5" fill="#1e293b"/>
+                        <circle cx="57.5" cy="61.5" r="1.5" fill="#ffffff"/>
+                        <circle cx="79.5" cy="61.5" r="1.5" fill="#ffffff"/>
+                        <path d="M60 75 Q70 84 80 75" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Topi Rimba -->
+                        <ellipse cx="70" cy="41" rx="42" ry="10" fill="#15803d" stroke="#052e16" stroke-width="3"/>
+                        <path d="M44 41 Q44 15 70 15 Q96 15 96 41 Z" fill="#16a34a" stroke="#052e16" stroke-width="3"/>
+                        <rect x="44" y="34" width="52" height="7" fill="#facc15"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- HANYA SATU TOMBOL UTAMA DI HALAMAN AWAL -->
+            <div class="mb-6 sm:mb-8">
+                <a href="#peta-misi" onclick="navigateTo('page-objectives', event)"
+                   class="btn-adventure-gold inline-flex items-center gap-3 px-8 sm:px-12 py-4 sm:py-5 font-game font-bold text-xl sm:text-2xl md:text-3xl tracking-wide cursor-pointer">
+                    <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    MULAI PETUALANGAN
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN 2: TUJUAN PEMBELAJARAN (PETA MISI PETUALANGAN)
+         ======================================================== -->
+    <section id="page-objectives" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 md:p-8 bg-gradient-to-br from-emerald-900 via-teal-800 to-amber-900 relative overflow-hidden">
+        <!-- Tekstur Latar Subtle -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none"
+             style="background-image: radial-gradient(#fde68a 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+
+        <div class="anim-page relative z-10 w-full max-w-5xl board-parchment rounded-3xl p-5 sm:p-8">
+            <!-- Pita Judul -->
+            <div class="text-center -mt-10 sm:-mt-12 mb-6">
+                <div class="inline-block bg-gradient-to-r from-amber-700 via-amber-600 to-amber-700 text-amber-50 font-game font-bold text-2xl sm:text-3xl md:text-4xl px-6 sm:px-10 py-3 rounded-2xl border-4 border-amber-200 shadow-xl">
+                    PETA MISI PETUALANGAN
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Kolom Kiri: Daftar Tujuan Pembelajaran -->
+                <div class="lg:col-span-6 bg-white/80 rounded-2xl p-5 border-2 border-amber-400 shadow-inner">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="text-3xl">🎯</span>
+                        <h2 class="font-game font-bold text-xl sm:text-2xl text-amber-900">Tujuan Pembelajaran</h2>
+                    </div>
+                    <p class="text-sm sm:text-base font-bold text-slate-700 mb-4">
+                        Setelah mengikuti pembelajaran, siswa diharapkan mampu:
+                    </p>
+                    <ol class="space-y-3 text-sm sm:text-base text-slate-800 font-semibold">
+                        <li class="flex items-start gap-3 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-emerald-600 text-white font-game font-bold flex items-center justify-center text-sm">1</span>
+                            <span>Mengidentifikasi berbagai jenis bencana alam yang terjadi di lingkungan sekitar.</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-sky-50 p-3 rounded-xl border border-sky-200">
+                            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-sky-600 text-white font-game font-bold flex items-center justify-center text-sm">2</span>
+                            <span>Menjelaskan penyebab terjadinya berbagai bencana alam.</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-amber-50 p-3 rounded-xl border border-amber-200">
+                            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-amber-600 text-white font-game font-bold flex items-center justify-center text-sm">3</span>
+                            <span>Menganalisis dampak bencana alam terhadap manusia dan lingkungan.</span>
+                        </li>
+                        <li class="flex items-start gap-3 bg-rose-50 p-3 rounded-xl border border-rose-200">
+                            <span class="flex-shrink-0 w-7 h-7 rounded-full bg-rose-600 text-white font-game font-bold flex items-center justify-center text-sm">4</span>
+                            <span>Menentukan tindakan penyelamatan diri yang tepat sebelum, saat, dan setelah terjadi bencana alam.</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Kolom Kanan: Ilustrasi Peta Perjalanan -->
+                <div class="lg:col-span-6 bg-emerald-100 rounded-2xl p-4 border-4 border-amber-700 shadow-lg relative overflow-hidden">
+                    <h3 class="font-game font-bold text-center text-emerald-900 text-lg mb-2">
+                        🗺️ Jalur Eksplorasi Penjelajah Cilik
+                    </h3>
+                    <svg class="w-full h-auto rounded-xl bg-gradient-to-b from-sky-200 via-emerald-200 to-amber-100" viewBox="0 0 500 320">
+                        <!-- Garis Rute Putus-Putus -->
+                        <path d="M55 260 Q110 210 150 220 T260 150 T360 175 T430 70" fill="none" stroke="#b45309" stroke-width="5" stroke-dasharray="10,8" stroke-linecap="round"/>
+
+                        <!-- Lokasi 1: Hutan Tropis -->
+                        <g transform="translate(55, 255)">
+                            <circle r="24" fill="#16a34a" stroke="#ffffff" stroke-width="3"/>
+                            <text text-anchor="middle" y="7" font-size="22">🌳</text>
+                            <rect x="-42" y="26" width="84" height="20" rx="10" fill="#14532d"/>
+                            <text text-anchor="middle" y="40" fill="#fef08a" font-size="10" font-weight="bold">Hutan Tropis</text>
+                        </g>
+
+                        <!-- Lokasi 2: Sungai & Jembatan -->
+                        <g transform="translate(150, 215)">
+                            <circle r="24" fill="#0284c7" stroke="#ffffff" stroke-width="3"/>
+                            <text text-anchor="middle" y="7" font-size="22">🌊</text>
+                            <rect x="-32" y="26" width="64" height="20" rx="10" fill="#0c4a6e"/>
+                            <text text-anchor="middle" y="40" fill="#ffffff" font-size="10" font-weight="bold">Sungai</text>
+                        </g>
+
+                        <!-- Lokasi 3: Pegunungan -->
+                        <g transform="translate(245, 145)">
+                            <circle r="24" fill="#64748b" stroke="#ffffff" stroke-width="3"/>
+                            <text text-anchor="middle" y="7" font-size="22">⛰️</text>
+                            <rect x="-40" y="26" width="80" height="20" rx="10" fill="#334155"/>
+                            <text text-anchor="middle" y="40" fill="#ffffff" font-size="10" font-weight="bold">Pegunungan</text>
+                        </g>
+
+                        <!-- Lokasi 4: Pantai -->
+                        <g transform="translate(355, 180)">
+                            <circle r="24" fill="#eab308" stroke="#ffffff" stroke-width="3"/>
+                            <text text-anchor="middle" y="7" font-size="22">🏖️</text>
+                            <rect x="-30" y="26" width="60" height="20" rx="10" fill="#854d0e"/>
+                            <text text-anchor="middle" y="40" fill="#ffffff" font-size="10" font-weight="bold">Pantai</text>
+                        </g>
+
+                        <!-- Lokasi 5: Gunung Berapi -->
+                        <g transform="translate(425, 70)">
+                            <circle r="26" fill="#dc2626" stroke="#fde047" stroke-width="3"/>
+                            <text text-anchor="middle" y="7" font-size="24">🌋</text>
+                            <rect x="-46" y="28" width="92" height="20" rx="10" fill="#7f1d1d"/>
+                            <text text-anchor="middle" y="42" fill="#fde047" font-size="10" font-weight="bold">Gunung Berapi</text>
+                        </g>
+
+                        <!-- Lokasi 6: Desa Kecil -->
+                        <g transform="translate(130, 85)">
+                            <circle r="22" fill="#d97706" stroke="#ffffff" stroke-width="3"/>
+                            <text text-anchor="middle" y="7" font-size="20">🏘️</text>
+                            <rect x="-35" y="24" width="70" height="20" rx="10" fill="#78350f"/>
+                            <text text-anchor="middle" y="38" fill="#fef3c7" font-size="10" font-weight="bold">Desa Kecil</text>
+                        </g>
+                    </svg>
+                    <p class="text-xs sm:text-sm text-center font-bold text-amber-900 mt-3">
+                        ✨ Kamu akan menjelajahi 6 wilayah bersama Mirah & Redana untuk menyelamatkan diri dari bencana alam!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mt-8 pt-4 border-t-2 border-amber-300">
+                <a href="#beranda" onclick="navigateTo('page-home', event)"
+                   class="btn-3d-wood inline-flex items-center gap-2 px-6 py-3 font-game font-bold text-base sm:text-lg cursor-pointer">
+                    ⬅ Kembali
+                </a>
+                <a href="#asesmen-awal" onclick="navigateTo('page-quiz', event)"
+                   class="btn-3d-green inline-flex items-center gap-2 px-8 py-3 font-game font-bold text-base sm:text-lg cursor-pointer">
+                    Lanjutkan Misi ➔
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN 3: ASESMEN AWAL / DIAGNOSTIK (POS PEMERIKSAAN)
+         ======================================================== -->
+    <section id="page-quiz" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-sky-700 via-sky-500 to-emerald-700 relative overflow-hidden">
+        <!-- Dekorasi Pos Pemeriksaan -->
+        <div class="absolute bottom-0 left-0 right-0 h-28 bg-emerald-900/50 pointer-events-none"></div>
+
+        <div class="anim-page relative z-10 w-full max-w-4xl">
+            <!-- Header Pos Pemeriksaan -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <a href="#peta-misi" onclick="navigateTo('page-objectives', event)"
+                   class="bg-amber-900/90 text-amber-100 hover:bg-amber-800 px-4 py-2 rounded-xl font-game text-sm border-2 border-amber-300 shadow-md transition">
+                    ⬅ Peta Misi
+                </a>
+                <div class="bg-white/95 text-emerald-900 font-game font-bold px-4 py-2 rounded-xl border-2 border-emerald-500 shadow-md text-sm sm:text-base">
+                    🚧 Pos Pemeriksaan Awal
+                </div>
+            </div>
+
+            <!-- Dialog Karakter Mirah -->
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-white/95 rounded-3xl p-4 sm:p-5 border-4 border-amber-400 shadow-2xl mb-5">
+                <div class="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-100 border-4 border-emerald-500 flex items-center justify-center overflow-hidden shadow-inner">
+                    <svg class="w-18 h-18 sm:w-22 sm:h-22 mt-2" viewBox="0 0 120 120">
+                        <circle cx="60" cy="62" r="32" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+                        <path d="M28 54 Q60 22 92 54 Q76 40 60 44 Q44 40 28 54 Z" fill="#451a03"/>
+                        <circle cx="48" cy="60" r="4.5" fill="#1e293b"/>
+                        <circle cx="72" cy="60" r="4.5" fill="#1e293b"/>
+                        <path d="M50 74 Q60 84 70 74" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+                        <ellipse cx="60" cy="34" rx="44" ry="10" fill="#eab308" stroke="#713f12" stroke-width="3"/>
+                        <path d="M34 34 Q34 8 60 8 Q86 8 86 34 Z" fill="#facc15" stroke="#713f12" stroke-width="3"/>
+                        <rect x="34" y="27" width="52" height="7" fill="#dc2626"/>
+                    </svg>
+                </div>
+                <div class="text-center sm:text-left">
+                    <div class="inline-block bg-emerald-600 text-white font-game text-xs px-3 py-0.5 rounded-full mb-1">
+                        Mirah berkata:
+                    </div>
+                    <p class="text-slate-800 font-bold text-sm sm:text-base leading-relaxed">
+                        "Sebelum memulai petualangan, ayo kita uji pengetahuanmu terlebih dahulu! Jawablah pertanyaan berikut sesuai dengan yang kamu ketahui."
+                    </p>
+                </div>
+            </div>
+
+            <!-- Papan Soal Pilihan Ganda (Tampil Satu per Satu) -->
+            <div id="quiz-card" class="board-parchment rounded-3xl p-5 sm:p-8">
+                <div class="text-center mb-4">
+                    <h1 class="font-game font-bold text-xl sm:text-3xl text-amber-900">
+                        UJI PENGETAHUAN AWAL PENJELAJAH
+                    </h1>
+                </div>
+
+                <!-- Indikator Progres Soal -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-xs sm:text-sm font-bold text-amber-900 mb-1.5">
+                        <span id="question-counter">Soal 1 dari 5</span>
+                        <span id="answered-counter">Terjawab: 0/5</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-amber-200 rounded-full overflow-hidden border border-amber-500">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-300" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <!-- Area Pertanyaan -->
+                <div id="question-area" class="bg-white/90 rounded-2xl p-5 border-2 border-amber-400 shadow-inner mb-6">
+                    <p id="question-text" class="font-game font-semibold text-lg sm:text-xl text-slate-900 leading-snug mb-5">
+                        Memuat soal...
+                    </p>
+                    <div id="options-container" class="grid grid-cols-1 gap-3">
+                        <!-- Opsi A, B, C, D dimasukkan lewat JS -->
+                    </div>
+                </div>
+
+                <!-- Peringatan Ramah (Pengganti alert()) -->
+                <div id="quiz-warning" class="hidden mb-4 bg-rose-100 border-2 border-rose-400 text-rose-800 px-4 py-2.5 rounded-xl font-bold text-sm text-center">
+                    ⚠️ Silakan pilih salah satu jawaban terlebih dahulu ya!
+                </div>
+
+                <!-- Tombol Navigasi Soal -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()"
+                            class="btn-3d-wood px-5 sm:px-7 py-3 font-game font-bold text-base sm:text-lg cursor-pointer">
+                        ⬅ Sebelumnya
+                    </button>
+
+                    <button id="btn-next" onclick="nextQuestion()"
+                            class="btn-3d-green px-6 sm:px-8 py-3 font-game font-bold text-base sm:text-lg cursor-pointer">
+                        Berikutnya ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Hasil Asesmen Awal (Muncul Setelah Soal 5 Selesai) -->
+            <div id="quiz-result" class="hidden board-parchment rounded-3xl p-6 sm:p-8 text-center">
+                <div class="text-6xl mb-3">🏆</div>
+                <h2 class="font-game font-bold text-2xl sm:text-3xl text-amber-900 mb-2">
+                    Pos Pemeriksaan Selesai!
+                </h2>
+                <p id="result-message" class="font-bold text-slate-700 text-base sm:text-lg mb-5">
+                    Hebat sekali, Penjelajah!
+                </p>
+
+                <div class="inline-block bg-white rounded-2xl px-8 py-5 border-4 border-emerald-500 shadow-lg mb-6">
+                    <div class="text-sm font-bold text-slate-500 uppercase tracking-wider">Skor Awal Kamu</div>
+                    <div id="result-score" class="font-game font-bold text-5xl text-emerald-600 mt-1">0 / 100</div>
+                    <div id="result-detail" class="text-sm font-bold text-slate-600 mt-1">0 benar dari 5 soal</div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="resetQuiz()" class="btn-3d-wood px-6 py-3 font-game font-bold text-base cursor-pointer">
+                        🔄 Ulangi Asesmen
+                    </button>
+                    <a href="#materi" onclick="navigateTo('page-explore', event)"
+                       class="btn-3d-blue px-8 py-3 font-game font-bold text-base sm:text-lg cursor-pointer">
+                        📚 Jelajahi Materi Lengkap ➔
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN 4: MATERI UTAMA (6 LOKASI PENGETAHUAN)
+         ======================================================== -->
+    <section id="page-explore" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-950 via-teal-900 to-amber-950 text-white">
+        <div class="anim-page w-full max-w-6xl">
+            <div class="text-center mb-6">
+                <span class="inline-block bg-amber-400 text-amber-950 font-game font-bold text-xs sm:text-sm px-4 py-1 rounded-full shadow mb-2">
+                    📚 PETA MATERI PEMBELAJARAN • WAJIB DIPELAJARI SEBELUM BERMAIN
+                </span>
+                <h1 class="font-game font-bold text-2xl sm:text-4xl text-amber-300 text-stroke-title">
+                    JELAJAHI DUNIA PENGETAHUAN:<br>MENGENAL BENCANA ALAM
+                </h1>
+                <p class="text-emerald-100 font-semibold text-sm sm:text-base max-w-2xl mx-auto mt-2">
+                    Klik setiap lokasi di bawah ini untuk mempelajari materi secara lengkap bersama Mirah & Redana.
+                </p>
+                <div class="mt-3 inline-flex items-center gap-2 bg-emerald-900/80 border-2 border-emerald-400 px-4 py-1.5 rounded-full text-sm font-game">
+                    <span>Progres Lokasi:</span>
+                    <span id="material-progress-badge" class="text-amber-300 font-bold">0 / 6 Selesai</span>
+                </div>
+            </div>
+
+            <!-- Grid 6 Lokasi Pengetahuan -->
+            <div id="locations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                <!-- Diisi otomatis oleh JavaScript -->
+            </div>
+
+            <!-- Tombol Navigasi Bawah -->
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-emerald-900/70 p-4 rounded-2xl border-2 border-amber-400/60">
+                <button onclick="navigateTo('page-quiz')" class="btn-3d-wood px-5 py-2.5 font-game font-bold text-sm sm:text-base cursor-pointer">
+                    ⬅ Kembali ke Diagnostik
+                </button>
+                <button onclick="navigateTo('page-material-summary')" class="btn-adventure-gold px-7 py-3 font-game font-bold text-base sm:text-lg cursor-pointer" style="animation:none;">
+                    📋 Lihat Rangkuman & Lanjut Game ➔
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN 4B: DETAIL MATERI LENGKAP PER LOKASI
+         ======================================================== -->
+    <section id="page-material-detail" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-sky-900 via-emerald-950 to-amber-950">
+        <div class="anim-page w-full max-w-5xl board-parchment rounded-3xl p-5 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <button onclick="navigateTo('page-explore')" class="btn-3d-wood px-4 py-2 font-game font-bold text-sm cursor-pointer">
+                    ⬅ Kembali ke Peta Materi
+                </button>
+                <span id="md-badge" class="bg-emerald-700 text-amber-200 font-game font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow">
+                    Lokasi 1
+                </span>
+            </div>
+
+            <h1 id="md-title" class="font-game font-bold text-2xl sm:text-3xl md:text-4xl text-amber-900 text-center mb-4">
+                Judul Materi
+            </h1>
+
+            <!-- Ilustrasi SVG Besar Sesuai Topik -->
+            <div id="md-illustration" class="w-full rounded-2xl overflow-hidden border-4 border-amber-500 shadow-lg mb-6 bg-sky-100"></div>
+
+            <!-- Konten Materi Lengkap (Diisi oleh JS) -->
+            <div id="md-content" class="space-y-5 text-slate-800 text-sm sm:text-base leading-relaxed"></div>
+
+            <!-- Fakta Menarik Interaktif -->
+            <div class="mt-6 bg-amber-100 border-2 border-amber-500 rounded-2xl p-4">
+                <button onclick="toggleFactBox()" class="w-full flex items-center justify-between font-game font-bold text-amber-900 text-base sm:text-lg cursor-pointer">
+                    <span>💡 Tahukah Kamu? (Klik untuk Membuka Fakta Menarik)</span>
+                    <span id="md-fact-arrow">▼</span>
+                </button>
+                <p id="md-fact-text" class="hidden mt-3 text-slate-800 font-semibold bg-white/80 p-3.5 rounded-xl border border-amber-300"></p>
+            </div>
+
+            <!-- Mini Tantangan Pemahaman (2 Soal Latihan) -->
+            <div class="mt-6 bg-sky-50 border-4 border-sky-400 rounded-2xl p-5">
+                <h3 class="font-game font-bold text-lg sm:text-xl text-sky-900 mb-1">
+                    🧩 Mini Tantangan Pemahaman (Latihan)
+                </h3>
+                <p class="text-xs sm:text-sm font-bold text-sky-700 mb-4">
+                    Latihan singkat untuk menguji pemahamanmu (tidak memengaruhi nilai akhir game).
+                </p>
+                <div id="md-mini-quiz" class="space-y-4"></div>
+            </div>
+
+            <!-- Tombol Selesai & Navigasi -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-4 border-t-2 border-amber-300">
+                <button onclick="navigateTo('page-explore')" class="btn-3d-wood px-5 py-3 font-game font-bold text-sm sm:text-base cursor-pointer">
+                    🗺️ Peta Materi
+                </button>
+                <button id="md-next-loc-btn" class="btn-3d-green px-7 py-3 font-game font-bold text-sm sm:text-base cursor-pointer">
+                    Lanjut Lokasi Berikutnya ➔
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN 4C: RANGKUMAN & JEMBATAN MENUJU ARENA GAME
+         ======================================================== -->
+    <section id="page-material-summary" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-900 via-teal-900 to-amber-900">
+        <div class="anim-page w-full max-w-5xl board-parchment rounded-3xl p-6 sm:p-8">
+            <div class="text-center mb-5">
+                <div class="text-5xl mb-2">🎓✨🗺️</div>
+                <h1 class="font-game font-bold text-2xl sm:text-3xl md:text-4xl text-amber-900">
+                    SELAMAT! KAMU TELAH MENJELAJAHI<br>DUNIA BENCANA ALAM
+                </h1>
+            </div>
+
+            <!-- Ringkasan Seluruh Materi -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-sm font-semibold">
+                <div class="bg-white/90 p-3.5 rounded-xl border-2 border-emerald-400"><strong>1. Bencana Alam:</strong> Peristiwa alam yang menimbulkan kerugian bagi manusia, harta benda, dan lingkungan.</div>
+                <div class="bg-white/90 p-3.5 rounded-xl border-2 border-amber-400"><strong>2. Tanah Longsor:</strong> Pergerakan tanah/batuan di lereng akibat hujan deras dan hutan gundul.</div>
+                <div class="bg-white/90 p-3.5 rounded-xl border-2 border-rose-400"><strong>3. Gunung Meletus:</strong> Keluarnya lava, gas, dan abu vulkanik; selalu pakai masker dan jauhi zona bahaya.</div>
+                <div class="bg-white/90 p-3.5 rounded-xl border-2 border-sky-400"><strong>4. Banjir:</strong> Luapan air akibat hujan deras & sampah menyumbat drainase; jaga kebersihan sungai.</div>
+                <div class="bg-white/90 p-3.5 rounded-xl border-2 border-blue-400"><strong>5. Tsunami:</strong> Gelombang laut besar akibat gempa bawah laut; segera lari ke tempat tinggi bila gempa kuat di pantai.</div>
+                <div class="bg-white/90 p-3.5 rounded-xl border-2 border-orange-400"><strong>6. Gempa & Kekeringan:</strong> Saat gempa berlindung di bawah meja kuat; saat kemarau hematlah air bersih.</div>
+            </div>
+
+            <!-- Pesan Mirah dan Redana -->
+            <div class="bg-emerald-100 border-4 border-emerald-500 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-4 mb-6">
+                <div class="flex items-center gap-2 text-5xl flex-shrink-0">
+                    <span>👧🏽</span><span>👦🏽</span>
+                </div>
+                <p class="font-bold text-emerald-950 text-sm sm:text-base text-center sm:text-left">
+                    "Hebat! Kamu sudah mempelajari berbagai jenis bencana alam. Sekarang saatnya menguji pengetahuan dan keterampilanmu melalui empat tantangan seru di Arena Penjelajah!"
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <button onclick="navigateTo('page-explore')" class="btn-3d-wood px-6 py-3 font-game font-bold cursor-pointer">
+                    ⬅ Kembali ke Materi
+                </button>
+                <button onclick="openArenaWithCheck()" class="btn-adventure-gold px-8 py-4 font-game font-bold text-lg sm:text-xl cursor-pointer">
+                    🎮 MASUK KE ARENA GAME
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN 5: INPUT NAMA SISWA SEBELUM BERMAIN
+         ======================================================== -->
+    <section id="page-player-name" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-800 via-teal-900 to-amber-900">
+        <div class="anim-page w-full max-w-xl board-parchment rounded-3xl p-6 sm:p-8 text-center">
+            <h1 class="font-game font-bold text-2xl sm:text-3xl text-amber-900 mb-3">
+                SIAPA NAMA PENJELAJAH HARI INI?
+            </h1>
+            <div class="flex items-end justify-center gap-6 my-4">
+                <div class="flex flex-col items-center">
+                    <span class="text-5xl sm:text-6xl">👧🏽</span>
+                    <span class="font-game text-xs font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full mt-1">Mirah</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-5xl sm:text-6xl">👦🏽</span>
+                    <span class="font-game text-xs font-bold bg-sky-600 text-white px-2.5 py-0.5 rounded-full mt-1">Redana</span>
+                </div>
+            </div>
+            <p class="font-bold text-slate-700 text-sm sm:text-base mb-5">
+                Tulis namamu agar Mirah & Redana bisa mencatat skormu di Papan Peringkat Penjelajah Cilik!
+            </p>
+            <input id="player-name-input" type="text" maxlength="40"
+                   placeholder="Masukkan nama lengkapmu di sini..."
+                   class="w-full px-4 py-3.5 rounded-2xl border-4 border-amber-500 bg-white font-bold text-slate-800 text-center text-base sm:text-lg focus:outline-none focus:border-emerald-500 shadow-inner mb-3">
+            <div id="player-name-warning" class="hidden mb-4 bg-rose-100 border-2 border-rose-400 text-rose-800 px-4 py-2 rounded-xl font-bold text-sm">
+                ⚠️ Nama penjelajah tidak boleh kosong! Silakan masukkan namamu dulu ya.
+            </div>
+            <button onclick="savePlayerName()" class="btn-3d-green w-full py-3.5 font-game font-bold text-xl cursor-pointer">
+                🚀 MULAI BERMAIN
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN 6: ARENA TANTANGAN PENJELAJAH CILIK (MENU 4 GAME)
+         ======================================================== -->
+    <section id="page-arena" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-emerald-900 via-green-900 to-amber-950 text-white">
+        <div class="anim-page w-full max-w-6xl">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center gap-2 bg-amber-400 text-amber-950 font-game font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow mb-3">
+                    <span>🎒 Penjelajah:</span>
+                    <span id="arena-player-name">-</span>
+                    <button onclick="navigateTo('page-player-name')" class="ml-1 underline text-emerald-900 cursor-pointer">(Ganti)</button>
+                </div>
+                <h1 class="font-game font-bold text-3xl sm:text-4xl md:text-5xl text-amber-300 text-stroke-title">
+                    ARENA TANTANGAN PENJELAJAH CILIK
+                </h1>
+                <p class="font-bold text-emerald-100 text-sm sm:text-base max-w-2xl mx-auto mt-2">
+                    Siapkan dirimu! Pilih tantangan, kumpulkan poin, dan buktikan bahwa kamu adalah penjelajah yang cerdas dan tanggap bencana!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- GAME 1 -->
+                <div class="bg-gradient-to-br from-emerald-700 to-emerald-900 rounded-3xl p-5 border-4 border-amber-300 shadow-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <div class="w-16 h-16 rounded-2xl bg-amber-200 border-2 border-amber-500 flex items-center justify-center text-4xl shadow">🏕️</div>
+                            <div>
+                                <span class="text-xs font-game uppercase bg-amber-400 text-amber-950 px-2.5 py-0.5 rounded-full">Game 1 • 10 Soal</span>
+                                <h2 class="font-game font-bold text-xl sm:text-2xl text-white mt-1">MISI KILAT</h2>
+                            </div>
+                        </div>
+                        <p class="text-sm text-emerald-100 font-semibold mb-4">
+                            Tantangan Pilihan Ganda di Pos Penjagaan Hutan. Uji pengetahuanmu tentang kasus bencana alam sehari-hari!
+                        </p>
+                    </div>
+                    <button onclick="startGame1()" class="btn-3d-green w-full py-3 font-game font-bold text-lg cursor-pointer">
+                        ▶ MULAI GAME
+                    </button>
+                </div>
+
+                <!-- GAME 2 -->
+                <div class="bg-gradient-to-br from-sky-700 to-blue-950 rounded-3xl p-5 border-4 border-sky-300 shadow-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <div class="w-16 h-16 rounded-2xl bg-sky-200 border-2 border-sky-500 flex items-center justify-center text-4xl shadow">🔬</div>
+                            <div>
+                                <span class="text-xs font-game uppercase bg-sky-300 text-sky-950 px-2.5 py-0.5 rounded-full">Game 2 • 10 Pasangan</span>
+                                <h2 class="font-game font-bold text-xl sm:text-2xl text-white mt-1">DETEKTIF BENCANA</h2>
+                            </div>
+                        </div>
+                        <p class="text-sm text-sky-100 font-semibold mb-4">
+                            Cocokkan pasangan jenis bencana alam dengan penyebab, dampak, atau tindakan penyelamatan di Laboratorium Hutan!
+                        </p>
+                    </div>
+                    <button onclick="startGame2()" class="btn-3d-blue w-full py-3 font-game font-bold text-lg cursor-pointer">
+                        ▶ MULAI GAME
+                    </button>
+                </div>
+
+                <!-- GAME 3 -->
+                <div class="bg-gradient-to-br from-amber-700 to-orange-950 rounded-3xl p-5 border-4 border-yellow-300 shadow-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <div class="w-16 h-16 rounded-2xl bg-yellow-200 border-2 border-amber-600 flex items-center justify-center text-4xl shadow">🌉</div>
+                            <div>
+                                <span class="text-xs font-game uppercase bg-yellow-300 text-amber-950 px-2.5 py-0.5 rounded-full">Game 3 • 10 Pernyataan</span>
+                                <h2 class="font-game font-bold text-xl sm:text-2xl text-white mt-1">BENAR ATAU SALAH</h2>
+                            </div>
+                        </div>
+                        <p class="text-sm text-amber-100 font-semibold mb-4">
+                            Ujian Ketangguhan di Jembatan Kayu! Pilih gerbang BENAR atau SALAH dengan tepat untuk melintasi jembatan.
+                        </p>
+                    </div>
+                    <button onclick="startGame3()" class="btn-3d-wood w-full py-3 font-game font-bold text-lg cursor-pointer">
+                        ▶ MULAI GAME
+                    </button>
+                </div>
+
+                <!-- GAME 4 -->
+                <div class="bg-gradient-to-br from-rose-700 to-purple-950 rounded-3xl p-5 border-4 border-rose-300 shadow-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-4 mb-3">
+                            <div class="w-16 h-16 rounded-2xl bg-rose-200 border-2 border-rose-500 flex items-center justify-center text-4xl shadow">🚨</div>
+                            <div>
+                                <span class="text-xs font-game uppercase bg-rose-300 text-rose-950 px-2.5 py-0.5 rounded-full">Game 4 • 10 Skenario</span>
+                                <h2 class="font-game font-bold text-xl sm:text-2xl text-white mt-1">MISI PENYELAMATAN</h2>
+                            </div>
+                        </div>
+                        <p class="text-sm text-rose-100 font-semibold mb-4">
+                            Simulasi Pengambilan Keputusan! Pilih tindakan paling tepat dari 3 opsi untuk menyelamatkan diri dan sekitar.
+                        </p>
+                    </div>
+                    <button onclick="startGame4()" class="btn-adventure-gold w-full py-3 font-game font-bold text-lg cursor-pointer" style="animation:none;">
+                        ▶ MULAI GAME
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         GAME 1: MISI KILAT (10 SOAL PILIHAN GANDA)
+         ======================================================== -->
+    <section id="page-game1" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-emerald-800 to-green-950">
+        <div class="anim-page w-full max-w-4xl board-parchment rounded-3xl p-5 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <button onclick="navigateTo('page-arena')" class="btn-3d-wood px-4 py-2 font-game text-sm cursor-pointer">⬅ Arena</button>
+                <h2 class="font-game font-bold text-xl sm:text-2xl text-amber-900">🏕️ Misi Kilat: Pilihan Ganda</h2>
+                <span id="g1-score-badge" class="bg-emerald-700 text-white font-game font-bold px-3.5 py-1.5 rounded-xl text-sm">Poin: 0</span>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold text-amber-900 mb-1.5">
+                <span id="g1-progress-text">1/10</span>
+                <span id="g1-timer-text">⏱ 0s</span>
+            </div>
+            <div class="w-full h-3 bg-amber-200 rounded-full overflow-hidden border border-amber-500 mb-5">
+                <div id="g1-progress-bar" class="h-full bg-emerald-500 transition-all" style="width:10%"></div>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-5 border-2 border-amber-400 shadow-inner mb-4">
+                <p id="g1-question" class="font-game font-semibold text-lg sm:text-xl text-slate-900 mb-4"></p>
+                <div id="g1-options" class="grid grid-cols-1 gap-3"></div>
+            </div>
+            <div id="g1-feedback" class="hidden rounded-2xl p-4 mb-4 border-2 font-bold text-sm sm:text-base"></div>
+            <div class="text-right">
+                <button id="g1-next-btn" onclick="nextGame1()" class="hidden btn-3d-green px-7 py-3 font-game font-bold text-base cursor-pointer">
+                    Soal Berikutnya ➔
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         GAME 2: DETEKTIF BENCANA (10 PASANGAN MATCHING GAME)
+         ======================================================== -->
+    <section id="page-game2" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-sky-800 to-slate-900">
+        <div class="anim-page w-full max-w-6xl board-parchment rounded-3xl p-4 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <button onclick="navigateTo('page-arena')" class="btn-3d-wood px-4 py-2 font-game text-sm cursor-pointer">⬅ Arena</button>
+                <h2 class="font-game font-bold text-xl sm:text-2xl text-amber-900">🔬 Detektif Bencana: Cocokkan Pasangan</h2>
+                <span id="g2-score-badge" class="bg-sky-700 text-white font-game font-bold px-3.5 py-1.5 rounded-xl text-sm">Poin: 0</span>
+            </div>
+            <div class="flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm font-bold text-amber-900 mb-3 bg-white/70 px-4 py-2 rounded-xl border border-amber-300">
+                <span>Klik 1 kartu <strong>Bencana</strong> di kiri, lalu klik pasangannya di kanan!</span>
+                <span id="g2-matched-count" class="bg-emerald-600 text-white px-3 py-1 rounded-full">Cocok: 0/10</span>
+            </div>
+            <div id="g2-feedback" class="hidden mb-3 px-4 py-2 rounded-xl font-bold text-sm text-center border-2"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2.5">
+                    <div class="font-game font-bold text-center text-sky-900 bg-sky-100 rounded-xl py-1.5 border border-sky-300">Kartu Bencana</div>
+                    <div id="g2-left-col" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2"></div>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="font-game font-bold text-center text-amber-900 bg-amber-100 rounded-xl py-1.5 border border-amber-300">Penyebab / Dampak / Tindakan</div>
+                    <div id="g2-right-col" class="grid grid-cols-1 gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         GAME 3: BENAR ATAU SALAH (JEMBATAN KAYU)
+         ======================================================== -->
+    <section id="page-game3" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-amber-800 to-emerald-950">
+        <div class="anim-page w-full max-w-3xl board-parchment rounded-3xl p-5 sm:p-8 text-center">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <button onclick="navigateTo('page-arena')" class="btn-3d-wood px-4 py-2 font-game text-sm cursor-pointer">⬅ Arena</button>
+                <h2 class="font-game font-bold text-xl sm:text-2xl text-amber-900">🌉 Benar atau Salah</h2>
+                <span id="g3-score-badge" class="bg-amber-700 text-white font-game font-bold px-3.5 py-1.5 rounded-xl text-sm">Poin: 0</span>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold text-amber-900 mb-1.5">
+                <span id="g3-progress-text">1/10</span>
+                <span id="g3-timer-text">⏱ 0s</span>
+            </div>
+            <div class="w-full h-3 bg-amber-200 rounded-full overflow-hidden border border-amber-500 mb-6">
+                <div id="g3-progress-bar" class="h-full bg-amber-500 transition-all" style="width:10%"></div>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-6 border-4 border-amber-500 shadow-inner mb-6">
+                <div class="text-4xl mb-2">🪵</div>
+                <p id="g3-statement" class="font-game font-bold text-lg sm:text-2xl text-slate-900 leading-snug"></p>
+            </div>
+            <div id="g3-buttons" class="grid grid-cols-2 gap-4 mb-5">
+                <button onclick="answerGame3(true)" class="btn-3d-green py-4 font-game font-bold text-xl sm:text-2xl cursor-pointer">✅ BENAR</button>
+                <button onclick="answerGame3(false)" class="btn-3d-wood py-4 font-game font-bold text-xl sm:text-2xl cursor-pointer" style="background:linear-gradient(180deg,#f87171,#dc2626);border-color:#fecaca;">❌ SALAH</button>
+            </div>
+            <div id="g3-feedback" class="hidden rounded-2xl p-4 mb-4 border-2 font-bold text-sm sm:text-base text-left"></div>
+            <button id="g3-next-btn" onclick="nextGame3()" class="hidden btn-3d-blue px-8 py-3 font-game font-bold text-base cursor-pointer">
+                Pernyataan Berikutnya ➔
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         GAME 4: MISI PENYELAMATAN (10 SKENARIO KEPUTUSAN)
+         ======================================================== -->
+    <section id="page-game4" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-rose-900 via-slate-900 to-amber-950">
+        <div class="anim-page w-full max-w-4xl board-parchment rounded-3xl p-5 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <button onclick="navigateTo('page-arena')" class="btn-3d-wood px-4 py-2 font-game text-sm cursor-pointer">⬅ Arena</button>
+                <h2 class="font-game font-bold text-xl sm:text-2xl text-amber-900">🚨 Misi Penyelamatan</h2>
+                <span id="g4-score-badge" class="bg-rose-700 text-white font-game font-bold px-3.5 py-1.5 rounded-xl text-sm">Poin: 0</span>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold text-amber-900 mb-1.5">
+                <span id="g4-progress-text">Skenario 1/10</span>
+                <span id="g4-timer-text">⏱ 0s</span>
+            </div>
+            <div class="w-full h-3 bg-amber-200 rounded-full overflow-hidden border border-amber-500 mb-5">
+                <div id="g4-progress-bar" class="h-full bg-rose-500 transition-all" style="width:10%"></div>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-5 border-2 border-rose-400 shadow-inner mb-4">
+                <div id="g4-icon" class="text-5xl text-center mb-2">🏫</div>
+                <p id="g4-scenario" class="font-game font-semibold text-lg sm:text-xl text-slate-900 mb-4 text-center"></p>
+                <div id="g4-options" class="grid grid-cols-1 gap-3"></div>
+            </div>
+            <div id="g4-feedback" class="hidden rounded-2xl p-4 mb-4 border-2 font-bold text-sm sm:text-base"></div>
+            <div class="text-right">
+                <button id="g4-next-btn" onclick="nextGame4()" class="hidden btn-3d-green px-7 py-3 font-game font-bold text-base cursor-pointer">
+                    Skenario Berikutnya ➔
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN HASIL GAME
+         ======================================================== -->
+    <section id="page-game-result" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-amber-800 via-emerald-900 to-slate-900">
+        <div class="anim-page w-full max-w-2xl board-parchment rounded-3xl p-6 sm:p-8 text-center">
+            <div class="flex items-center justify-center gap-3 text-5xl mb-2">
+                <span>👧🏽</span><span>🎁</span><span>⭐</span><span>🏅</span><span>👦🏽</span>
+            </div>
+            <h1 class="font-game font-bold text-2xl sm:text-4xl text-amber-900 mb-1">
+                MISI BERHASIL DISELESAIKAN!
+            </h1>
+            <p id="gr-motivation" class="font-bold text-emerald-800 text-base sm:text-lg mb-5"></p>
+            <div class="bg-white/90 rounded-2xl p-5 border-4 border-amber-400 shadow-inner text-left space-y-2.5 mb-6 text-sm sm:text-base font-bold">
+                <div class="flex justify-between border-b border-amber-200 pb-2"><span>Nama Siswa</span><span id="gr-name" class="text-amber-900">-</span></div>
+                <div class="flex justify-between border-b border-amber-200 pb-2"><span>Nama Permainan</span><span id="gr-game" class="text-sky-700">-</span></div>
+                <div class="flex justify-between border-b border-amber-200 pb-2"><span>Jawaban Benar</span><span id="gr-correct" class="text-emerald-600">0</span></div>
+                <div class="flex justify-between border-b border-amber-200 pb-2"><span>Jawaban Salah</span><span id="gr-wrong" class="text-rose-600">0</span></div>
+                <div class="flex justify-between border-b border-amber-200 pb-2"><span>Total Poin</span><span id="gr-points" class="text-amber-600">0</span></div>
+                <div class="flex justify-between items-center pt-1">
+                    <span class="text-lg">Nilai (0–100)</span>
+                    <span id="gr-score" class="font-game font-bold text-4xl text-emerald-600">0</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="gr-replay-btn" class="btn-3d-green py-3 font-game font-bold text-base cursor-pointer">🔄 MAIN LAGI</button>
+                <button onclick="navigateTo('page-arena')" class="btn-3d-blue py-3 font-game font-bold text-base cursor-pointer">🎮 PILIH GAME LAIN</button>
+                <button onclick="navigateTo('page-leaderboard')" class="btn-adventure-gold py-3 font-game font-bold text-base cursor-pointer" style="animation:none;">🏆 LIHAT PAPAN PERINGKAT</button>
+                <button onclick="navigateTo('page-home')" class="btn-3d-wood py-3 font-game font-bold text-base cursor-pointer">🏠 KEMBALI KE MENU UTAMA</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN PAPAN PERINGKAT (LEADERBOARD)
+         ======================================================== -->
+    <section id="page-leaderboard" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-950 via-teal-900 to-amber-950">
+        <div class="anim-page w-full max-w-5xl board-parchment rounded-3xl p-5 sm:p-8">
+            <div class="text-center mb-5">
+                <h1 class="font-game font-bold text-2xl sm:text-4xl text-amber-900">
+                    🏆 PAPAN PERINGKAT PENJELAJAH CILIK
+                </h1>
+                <p class="font-bold text-slate-700 text-sm sm:text-base mt-1">
+                    Teruslah belajar, berlatih, dan jadilah penjelajah yang tangguh serta peduli terhadap keselamatan!
+                </p>
+            </div>
+
+            <!-- 3 Terbaik -->
+            <div id="lb-podium" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5"></div>
+
+            <!-- Tabel Peringkat -->
+            <div class="overflow-x-auto bg-white rounded-2xl border-4 border-amber-400 shadow-inner mb-5">
+                <table class="w-full text-left border-collapse text-sm sm:text-base">
+                    <thead>
+                        <tr class="bg-amber-600 text-white font-game">
+                            <th class="p-3 text-center">Peringkat</th>
+                            <th class="p-3">Nama Siswa</th>
+                            <th class="p-3">Game Diselesaikan</th>
+                            <th class="p-3 text-center">Total Poin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lb-table-body" class="font-bold text-slate-800 divide-y divide-amber-100"></tbody>
+                </table>
+            </div>
+
+            <div class="no-print flex flex-wrap items-center justify-between gap-3">
+                <button onclick="navigateTo('page-arena')" class="btn-3d-blue px-5 py-2.5 font-game font-bold cursor-pointer">🎮 Main Game</button>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="window.print()" class="btn-3d-green px-5 py-2.5 font-game font-bold cursor-pointer">🖨️ Cetak Peringkat</button>
+                    <button onclick="openClearConfirm()" class="btn-3d-wood px-5 py-2.5 font-game font-bold cursor-pointer" style="background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca;">🗑️ Hapus Data (Guru)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Konfirmasi Hapus Data (Pengganti confirm()) -->
+        <div id="clear-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 no-print">
+            <div class="board-parchment rounded-3xl max-w-md w-full p-6 text-center anim-page">
+                <div class="text-5xl mb-2">⚠️</div>
+                <h3 class="font-game font-bold text-2xl text-rose-800 mb-2">Hapus Semua Data?</h3>
+                <p class="font-bold text-slate-700 text-sm mb-5">Seluruh data skor siswa di Papan Peringkat akan dihapus permanen. Apakah Anda yakin?</p>
+                <div class="flex justify-center gap-3">
+                    <button onclick="closeClearConfirm()" class="btn-3d-wood px-5 py-2 font-game font-bold cursor-pointer">Batal</button>
+                    <button onclick="confirmClearLeaderboard()" class="btn-3d-green px-5 py-2 font-game font-bold cursor-pointer" style="background:linear-gradient(180deg,#ef4444,#b91c1c);">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN HASIL BELAJAR (RIWAYAT SEMUA GAME)
+         ======================================================== -->
+    <section id="page-learning-results" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-sky-900 via-emerald-900 to-slate-900">
+        <div class="anim-page w-full max-w-5xl board-parchment rounded-3xl p-5 sm:p-8">
+            <h1 class="font-game font-bold text-2xl sm:text-3xl text-amber-900 text-center mb-4">
+                📊 REKAP HASIL BELAJAR SISWA
+            </h1>
+            <div class="overflow-x-auto bg-white rounded-2xl border-4 border-amber-400 shadow-inner mb-5">
+                <table class="w-full text-left border-collapse text-sm sm:text-base">
+                    <thead>
+                        <tr class="bg-emerald-700 text-white font-game">
+                            <th class="p-3">Nama Siswa</th>
+                            <th class="p-3">Game</th>
+                            <th class="p-3 text-center">Benar</th>
+                            <th class="p-3 text-center">Salah</th>
+                            <th class="p-3 text-center">Poin</th>
+                            <th class="p-3 text-center">Waktu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lr-table-body" class="font-bold text-slate-800 divide-y divide-amber-100"></tbody>
+                </table>
+            </div>
+            <div class="text-center">
+                <button onclick="openArenaWithCheck()" class="btn-3d-green px-7 py-3 font-game font-bold cursor-pointer">🚀 Tambah Skor di Arena Game</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         HALAMAN PROFIL PENGEMBANG MEDIA
+         ======================================================== -->
+    <section id="page-developer" class="page-section has-topnav flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-900 via-amber-900 to-teal-950">
+        <div class="anim-page w-full max-w-4xl board-parchment rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+            <div class="flex items-center justify-center gap-3 text-3xl mb-2">
+                <span>🗺️</span><span>🧭</span><span>📚</span><span>🎒</span><span>🌿</span>
+            </div>
+            <h1 class="font-game font-bold text-2xl sm:text-4xl text-amber-900 text-center">
+                PROFIL PENGEMBANG MEDIA
+            </h1>
+            <p class="text-center font-game font-bold text-xs sm:text-sm tracking-wider uppercase text-emerald-800 bg-emerald-100 border border-emerald-400 inline-block px-4 py-1 rounded-full mx-auto block w-fit mt-2 mb-6">
+                PENGEMBANG MEDIA PEMBELAJARAN INTERAKTIF
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-white/85 rounded-2xl p-5 sm:p-6 border-4 border-amber-400 shadow-inner">
+                <div class="md:col-span-4 flex flex-col items-center">
+                    <!-- Bingkai Foto Asli Bertema Petualangan -->
+                    <div class="relative p-2.5 rounded-3xl bg-gradient-to-br from-emerald-600 via-amber-500 to-emerald-800 shadow-xl">
+                        <span class="absolute -top-3 -left-3 text-2xl drop-shadow" title="Daun Petualangan">🌿</span>
+                        <span class="absolute -top-3 -right-3 text-2xl drop-shadow" title="Kompas">🧭</span>
+                        <span class="absolute -bottom-3 -left-3 text-2xl drop-shadow" title="Peta">🗺️</span>
+                        <span class="absolute -bottom-3 -right-3 text-2xl drop-shadow" title="Tas Penjelajah">🎒</span>
+                        <div class="w-40 h-48 sm:w-44 sm:h-52 rounded-2xl overflow-hidden border-4 border-amber-100 bg-white shadow-inner">
+                            <img id="dev-photo-img"
+                                 src="WhatsApp Image 2026-12-19 at 20.08.53.jpeg"
+                                 alt="Foto Asli Ni Putu Mirah Dewanti"
+                                 class="w-full h-full object-cover object-top">
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-emerald-700 text-amber-200 font-game font-bold text-xs px-4 py-1 rounded-full shadow">
+                        Ni Putu Mirah Dewanti
+                    </div>
+                    <!-- Tombol cadangan jika ingin memuat ulang foto langsung dari perangkat -->
+                    <label for="dev-photo-upload" class="mt-2 text-xs font-bold text-amber-800 hover:text-emerald-800 underline cursor-pointer">
+                        📁 Pilih / Ganti Foto
+                    </label>
+                    <input id="dev-photo-upload" type="file" accept="image/*" class="hidden" onchange="previewDeveloperPhoto(event)">
+                </div>
+                <div class="md:col-span-8 space-y-2.5 text-sm sm:text-base font-bold text-slate-800">
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-300">
+                        <span class="text-amber-800">Nama:</span> Ni Putu Mirah Dewanti
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-300">
+                        <span class="text-emerald-800">NIM:</span> 2411031311
+                    </div>
+                    <div class="bg-sky-50 p-3 rounded-xl border border-sky-300">
+                        <span class="text-sky-800">Program Studi:</span> Pendidikan Guru Sekolah Dasar (PGSD)
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-xl border border-rose-300">
+                        <span class="text-rose-800">Perguruan Tinggi:</span> Universitas Pendidikan Ganesha (UNDIKSHA)
+                    </div>
+                </div>
+            </div>
+            <div class="mt-6 bg-amber-50/90 rounded-2xl p-5 border-2 border-amber-300 font-semibold text-slate-800 text-sm sm:text-base leading-relaxed text-justify">
+                "Media Pembelajaran Interaktif Petualangan Penjelajah Cilik: Misi Selamat dari Bencana Alam merupakan media pembelajaran yang dikembangkan untuk membantu siswa sekolah dasar memahami berbagai jenis bencana alam melalui pengalaman belajar yang menarik dan interaktif. Media ini dirancang dengan menggabungkan materi pembelajaran, ilustrasi visual, simulasi, serta permainan edukatif agar siswa dapat mengembangkan pengetahuan, kemampuan berpikir kritis, dan kesadaran terhadap keselamatan diri ketika menghadapi bencana alam."
+            </div>
+            <p class="text-center font-game font-bold text-amber-900 mt-5 text-sm sm:text-base">
+                Dikembangkan sebagai media pembelajaran IPAS Sekolah Dasar.
+            </p>
+            <div class="text-center mt-5">
+                <button onclick="navigateTo('page-home')" class="btn-3d-wood px-6 py-2.5 font-game font-bold cursor-pointer">⬅ Kembali ke Beranda</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================
+         JAVASCRIPT: LOGIKA NAVIGASI, ANIMASI, AUDIO & KUIS
+         ======================================================== -->
+    <script>
+        /* Efek suara klik sederhana menggunakan Web Audio API (tanpa URL eksternal) */
+        function playClickSound(freq = 520, duration = 0.08) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {
+                // Abaikan jika browser membatasi audio otomatis
+            }
+        }
+
+        /* Fungsi navigasi antar halaman (hyperlink SPA) */
+        function navigateTo(pageId, event) {
+            if (event) event.preventDefault();
+            playClickSound(600, 0.09);
+
+            const pages = document.querySelectorAll('.page-section');
+            pages.forEach(p => p.classList.remove('active'));
+
+            const target = document.getElementById(pageId);
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Tampilkan navigasi global selain di halaman Beranda
+            const nav = document.getElementById('global-nav');
+            if (nav) {
+                if (pageId === 'page-home') nav.classList.add('hidden');
+                else nav.classList.remove('hidden');
+            }
+
+            if (pageId === 'page-quiz') renderQuestion();
+            if (pageId === 'page-explore') renderLocationsGrid();
+            if (pageId === 'page-leaderboard') renderLeaderboard();
+            if (pageId === 'page-learning-results') renderLearningResults();
+            if (pageId === 'page-arena') {
+                document.getElementById('arena-player-name').textContent = getPlayerName() || '-';
+            }
+        }
+
+        /* Membuat animasi dedaunan jatuh di halaman beranda */
+        function createFallingLeaves() {
+            const container = document.getElementById('leaves-container');
+            if (!container) return;
+            const colors = ['#22c55e', '#4ade80', '#eab308', '#16a34a'];
+            for (let i = 0; i < 12; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf';
+                leaf.style.left = Math.random() * 100 + 'vw';
+                leaf.style.animationDuration = (7 + Math.random() * 8) + 's';
+                leaf.style.animationDelay = (-Math.random() * 10) + 's';
+                const color = colors[i % colors.length];
+                leaf.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="${color}" opacity="0.85"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>`;
+                container.appendChild(leaf);
+            }
+        }
+
+        /* =========================================
+           DATA & LOGIKA ASESMEN AWAL (5 SOAL)
+           ========================================= */
+        const quizQuestions = [
+            {
+                question: "1. Peristiwa alam yang ditandai dengan getaran pada permukaan bumi disebut ....",
+                options: [
+                    { key: "A", text: "Banjir bandang" },
+                    { key: "B", text: "Gempa bumi" },
+                    { key: "C", text: "Angin puting beliung" },
+                    { key: "D", text: "Kekeringan" }
+                ],
+                answer: "B"
+            },
+            {
+                question: "2. Apa yang sebaiknya dilakukan ketika terjadi gempa bumi saat berada di dalam kelas?",
+                options: [
+                    { key: "A", text: "Berlindung di bawah meja yang kuat dan melindungi kepala" },
+                    { key: "B", text: "Berdiri di dekat jendela kaca yang besar" },
+                    { key: "C", text: "Bermain sambil berteriak di dalam kelas" },
+                    { key: "D", text: "Naik ke atas meja supaya terlihat tinggi" }
+                ],
+                answer: "A"
+            },
+            {
+                question: "3. Bencana alam yang dapat terjadi akibat curah hujan tinggi dan saluran air tersumbat adalah ....",
+                options: [
+                    { key: "A", text: "Gunung meletus" },
+                    { key: "B", text: "Tsunami" },
+                    { key: "C", text: "Banjir" },
+                    { key: "D", text: "Gempa bumi" }
+                ],
+                answer: "C"
+            },
+            {
+                question: "4. Apa penyebab utama terjadinya tanah longsor?",
+                options: [
+                    { key: "A", text: "Banyak pohon ditanam di lereng bukit" },
+                    { key: "B", text: "Hujan deras dan penebangan hutan liar di lereng" },
+                    { key: "C", text: "Air laut surut secara tiba-tiba" },
+                    { key: "D", text: "Udara terlalu panas di musim kemarau" }
+                ],
+                answer: "B"
+            },
+            {
+                question: "5. Ketika mendapatkan peringatan tsunami, tindakan yang paling tepat adalah ....",
+                options: [
+                    { key: "A", text: "Pergi ke pinggir pantai untuk menonton ombak" },
+                    { key: "B", text: "Tetap tinggal di dekat laut sambil berfoto" },
+                    { key: "C", text: "Menunggu di dalam rumah di pinggir pantai" },
+                    { key: "D", text: "Segera mengevakuasi diri ke tempat yang lebih tinggi" }
+                ],
+                answer: "D"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+
+        function renderQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('question-counter').textContent = `Soal ${currentQuestionIndex + 1} dari ${quizQuestions.length}`;
+
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            document.getElementById('answered-counter').textContent = `Terjawab: ${answeredCount}/${quizQuestions.length}`;
+
+            const progressPct = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPct}%`;
+
+            // Render opsi jawaban
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            q.options.forEach(opt => {
+                const isSelected = userAnswers[currentQuestionIndex] === opt.key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `option-card w-full text-left p-3.5 sm:p-4 rounded-xl flex items-center gap-3 cursor-pointer ${isSelected ? 'selected' : ''}`;
+                btn.innerHTML = `
+                    <span class="option-badge flex-shrink-0 w-9 h-9 rounded-lg bg-amber-500 text-white font-game font-bold flex items-center justify-center text-base">
+                        ${opt.key}
+                    </span>
+                    <span class="font-bold text-slate-800 text-sm sm:text-base">${opt.text}</span>
+                `;
+                btn.onclick = () => selectOption(opt.key);
+                container.appendChild(btn);
+            });
+
+            // Atur tombol Sebelumnya
+            const btnPrev = document.getElementById('btn-prev');
+            if (currentQuestionIndex === 0) {
+                btnPrev.disabled = true;
+                btnPrev.classList.add('btn-disabled');
+            } else {
+                btnPrev.disabled = false;
+                btnPrev.classList.remove('btn-disabled');
+            }
+
+            // Atur tombol Berikutnya / Selesai
+            const btnNext = document.getElementById('btn-next');
+            if (currentQuestionIndex === quizQuestions.length - 1) {
+                btnNext.innerHTML = 'Selesai & Lihat Skor ✅';
+            } else {
+                btnNext.innerHTML = 'Berikutnya ➔';
+            }
+
+            document.getElementById('quiz-warning').classList.add('hidden');
+        }
+
+        function selectOption(key) {
+            playClickSound(720, 0.06);
+            userAnswers[currentQuestionIndex] = key;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                playClickSound(440, 0.07);
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                playClickSound(260, 0.12);
+                document.getElementById('quiz-warning').classList.remove('hidden');
+                return;
+            }
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                playClickSound(620, 0.08);
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            playClickSound(880, 0.15);
+            let correct = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) correct++;
+            });
+            const score = Math.round((correct / quizQuestions.length) * 100);
+
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('result-score').textContent = `${score} / 100`;
+            document.getElementById('result-detail').textContent = `${correct} benar dari ${quizQuestions.length} soal`;
+
+            let msg = "Tetap semangat belajar ya, Penjelajah! Ayo mulai petualangan supaya makin paham!";
+            if (score === 100) msg = "Luar biasa! Kamu sudah sangat siap menjadi Penjelajah Cilik hebat!";
+            else if (score >= 60) msg = "Bagus sekali! Pengetahuan awalmu sudah mantap. Ayo lanjutkan misi!";
+            document.getElementById('result-message').textContent = msg;
+        }
+
+        function resetQuiz() {
+            playClickSound(500, 0.08);
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        /* =========================================
+           MODAL INFO LOKASI EKSPLORASI
+           ========================================= */
+        const missionDetails = {
+            gempa: {
+                title: "⛰️ Pegunungan & Gempa Bumi",
+                body: "Gempa bumi terjadi karena pergerakan lempeng bumi. Saat berada di dalam ruangan, segera Merunduk, Lindungi kepala di bawah meja yang kuat, dan Bertahan sampai guncangan berhenti."
+            },
+            banjir: {
+                title: "🌊 Sungai & Banjir",
+                body: "Banjir sering disebabkan oleh hujan deras dan sampah yang menyumbat saluran air. Selalu buang sampah pada tempatnya dan matikan aliran listrik jika air mulai masuk ke rumah."
+            },
+            longsor: {
+                title: "🌳 Hutan & Tanah Longsor",
+                body: "Akar pohon membantu menahan tanah agar tidak mudah longsor saat hujan deras. Jika tinggal di dekat lereng, waspadai retakan tanah dan segera mengungsi bila hujan turun terus-menerus."
+            },
+            tsunami: {
+                title: "🏖️ Pantai & Tsunami",
+                body: "Tsunami dapat terjadi setelah gempa besar di dasar laut. Jika air laut tiba-tiba surut atau terdengar sirine peringatan, segera lari menuju tempat tinggi mengikuti jalur evakuasi."
+            },
+            gunung: {
+                title: "🌋 Gunung Berapi",
+                body: "Saat gunung berapi meletus, gunakan masker untuk melindungi pernapasan dari abu vulkanik dan jauhi zona bahaya sesuai arahan petugas."
+            },
+            desa: {
+                title: "🏘️ Tas Siaga Bencana",
+                body: "Siapkan tas siaga berisi air minum, makanan tahan lama, senter, peluit, obat-obatan (P3K), masker, dan dokumen penting keluarga."
+            }
+        };
+
+        function openMissionInfo(key) {
+            playClickSound(650, 0.07);
+            const data = missionDetails[key];
+            if (!data) return;
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-body').textContent = data.body;
+            document.getElementById('mission-modal').classList.remove('hidden');
+        }
+
+        function closeMissionModal() {
+            playClickSound(400, 0.06);
+            document.getElementById('mission-modal').classList.add('hidden');
+        }
+
+        // Jalankan animasi saat halaman dimuat
+        window.onload = function() {
+            createFallingLeaves();
+            renderLocationsGrid();
+        };
+
+        /* ========================================================
+           DATA & LOGIKA MATERI LENGKAP (6 LOKASI)
+           ======================================================== */
+        const LS_MAT_DONE = 'penjelajah_cilik_mat_done';
+        function getCompletedLocations() {
+            try { return JSON.parse(localStorage.getItem(LS_MAT_DONE) || '[]'); } catch (e) { return []; }
+        }
+        function markLocationDone(id) {
+            const done = getCompletedLocations();
+            if (!done.includes(id)) {
+                done.push(id);
+                try { localStorage.setItem(LS_MAT_DONE, JSON.stringify(done)); } catch (e) {}
+            }
+        }
+
+        const materialLocations = [
+            {
+                id: 'hutan',
+                num: 1,
+                icon: '🌳',
+                color: 'from-emerald-700 to-green-900 border-emerald-300',
+                shortTitle: 'Hutan Pengetahuan',
+                subtitle: 'Peristiwa Alam & Bencana Alam',
+                title: 'HUTAN PENGETAHUAN: MENGENAL PERISTIWA ALAM & BENCANA ALAM',
+                svg: `<svg class="w-full h-48 sm:h-56" viewBox="0 0 800 260"><rect width="800" height="260" fill="#bae6fd"/><circle cx="700" cy="60" r="35" fill="#fde047"/><path d="M0 190 Q200 130 400 180 T800 160 V260 H0 Z" fill="#16a34a"/><path d="M0 215 Q250 185 500 210 T800 200 V260 H0 Z" fill="#14532d"/><text x="110" y="185" font-size="64">🌳</text><text x="230" y="160" font-size="48">🌧️</text><text x="360" y="175" font-size="52">⚡</text><text x="490" y="180" font-size="58">🌋</text><text x="615" y="185" font-size="54">🌊</text></svg>`,
+                fact: 'Tidak semua peristiwa alam adalah bencana! Hujan yang turun menyiram tanaman adalah peristiwa alam biasa yang bermanfaat. Ia baru menjadi bencana bila turun sangat deras hingga menyebabkan banjir.',
+                sections: [
+                    { head: '1. Pengertian Peristiwa Alam & Bencana Alam', body: '<p><strong>Peristiwa alam</strong> adalah kejadian yang terjadi secara alami di alam tanpa dibuat oleh manusia, misalnya hujan, petir, pelangi, angin bertiup, serta siang dan malam.</p><p class="mt-2"><strong>Bencana alam</strong> adalah peristiwa alam yang menimbulkan bahaya, kerusakan lingkungan, kerugian harta benda, bahkan mengancam keselamatan jiwa manusia.</p>' },
+                    { head: '2. Perbedaan Peristiwa Alam dan Bencana Alam', body: '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm bg-white rounded-xl overflow-hidden"><tr class="bg-emerald-700 text-white"><th class="p-2.5">Peristiwa Alam Biasa</th><th class="p-2.5">Bencana Alam</th></tr><tr class="border-b"><td class="p-2.5">Hujan ringan menyuburkan tanaman</td><td class="p-2.5">Hujan deras menyebabkan banjir</td></tr><tr class="border-b"><td class="p-2.5">Angin sepoi-sepoi menyejukkan udara</td><td class="p-2.5">Angin puting beliung merusak rumah</td></tr><tr><td class="p-2.5">Gunung api sedang tenang</td><td class="p-2.5">Gunung meletus mengeluarkan lava & abu</td></tr></table></div>' },
+                    { head: '3. Faktor Alam & Aktivitas Manusia', body: '<p>Bencana bisa dipicu oleh <strong>faktor alam</strong> (pergerakan lempeng bumi, curah hujan tinggi) serta <strong>aktivitas manusia</strong> seperti membuang sampah sembarangan, menebang pohon secara liar, dan merusak daerah resapan air.</p>' },
+                    { head: '4. Mengapa Kesiapsiagaan Itu Penting?', body: '<p>Dengan memahami kesiapsiagaan bencana, kita dapat tetap tenang, tahu cara melindungi diri, membantu keluarga, dan mengurangi risiko cedera saat bencana terjadi.</p>' }
+                ],
+                miniQuiz: [
+                    { q: 'Hujan ringan yang menyirami sawah termasuk contoh ....', opts: ['Peristiwa alam biasa', 'Bencana alam besar', 'Kerusakan buatan manusia'], ans: 0 },
+                    { q: 'Salah satu aktivitas manusia yang dapat meningkatkan risiko banjir adalah ....', opts: ['Menanam pohon', 'Membuang sampah ke selokan', 'Membersihkan halaman'], ans: 1 }
+                ]
+            },
+            {
+                id: 'pegunungan',
+                num: 2,
+                icon: '⛰️',
+                color: 'from-amber-700 to-stone-800 border-amber-300',
+                shortTitle: 'Pegunungan',
+                subtitle: 'Tanah Longsor',
+                title: 'PEGUNUNGAN: MEMAHAMI TANAH LONGSOR',
+                svg: `<svg class="w-full h-48 sm:h-56" viewBox="0 0 800 260"><rect width="800" height="260" fill="#e0f2fe"/><path d="M0 260 L260 60 L540 260 Z" fill="#15803d"/><path d="M260 60 L340 260 L180 260 Z" fill="#92400e" opacity="0.85"/><text x="90" y="190" font-size="52">🌲</text><text x="150" y="150" font-size="48">🌲</text><text x="410" y="210" font-size="54">🏠</text><text x="275" y="175" font-size="36">🪨</text><text x="235" y="215" font-size="32">💨</text></svg>`,
+                fact: 'Satu pohon besar yang tumbuh di lereng bukit akarnya mampu mencengkeram tanah dan menyerap puluhan liter air hujan sehingga mencegah tanah longsor!',
+                sections: [
+                    { head: '1. Pengertian & Proses Terjadinya Tanah Longsor', body: '<p><strong>Tanah longsor</strong> adalah pergerakan massa tanah, batuan, atau lumpur menuruni lereng bukit/gunung. Ketika hujan deras meresap ke dalam tanah yang tidak memiliki cukup akar pohon, tanah menjadi berat, licin, lalu meluncur ke bawah.</p>' },
+                    { head: '2. Penyebab & Tanda Awal Tanah Longsor', body: '<ul class="list-disc pl-5 space-y-1"><li>Curah hujan tinggi dalam waktu lama.</li><li>Lereng yang curam dan kondisi tanah tidak stabil.</li><li>Penggundulan hutan (penebangan liar).</li><li><strong>Tanda awal:</strong> muncul retakan di lereng, pohon atau tiang mulai miring, serta air mata air tiba-tiba keruh.</li></ul>' },
+                    { head: '3. Dampak & Cara Mencegah', body: '<p><strong>Dampak:</strong> rusaknya rumah, jalan terputus, dan bahaya bagi keselamatan warga.</p><p class="mt-2"><strong>Pencegahan:</strong> melakukan reboisasi (menanam pohon di lereng), membuat saluran pembuangan air, dan tidak membangun rumah di lereng rawan.</p>' },
+                    { head: '4. Langkah Penyelamatan (Sebelum, Saat, Setelah)', body: '<ul class="list-disc pl-5 space-y-1"><li><strong>Sebelum:</strong> kenali retakan tanah dan jalur evakuasi.</li><li><strong>Saat:</strong> segera lari menjauhi arah longsoran menuju tempat aman yang lebih datar/tinggi.</li><li><strong>Setelah:</strong> jangan segera kembali ke area longsor karena masih rawan longsor susulan.</li></ul>' }
+                ],
+                miniQuiz: [
+                    { q: 'Tanda awal akan terjadinya tanah longsor di lereng bukit adalah ....', opts: ['Muncul retakan tanah dan pohon mulai miring', 'Udara terasa sangat kering', 'Air laut surut jauh'], ans: 0 },
+                    { q: 'Cara paling baik mencegah tanah longsor adalah ....', opts: ['Menebang semua pohon di bukit', 'Menanam pohon kembali (reboisasi)', 'Membuang sampah di lereng'], ans: 1 }
+                ]
+            },
+            {
+                id: 'gunung',
+                num: 3,
+                icon: '🌋',
+                color: 'from-rose-700 to-red-950 border-rose-300',
+                shortTitle: 'Kawasan Gunung Api',
+                subtitle: 'Gunung Meletus',
+                title: 'KAWASAN GUNUNG API: GUNUNG MELETUS',
+                svg: `<svg class="w-full h-48 sm:h-56" viewBox="0 0 800 260"><rect width="800" height="260" fill="#fed7aa"/><circle cx="400" cy="48" r="32" fill="#94a3b8" opacity="0.7"/><circle cx="445" cy="35" r="24" fill="#cbd5e1" opacity="0.7"/><path d="M180 260 L355 75 L445 75 L620 260 Z" fill="#475569"/><path d="M355 75 Q400 105 445 75 L475 140 Q400 110 325 140 Z" fill="#ea580c"/><text x="640" y="215" font-size="48">🏘️</text><text x="110" y="210" font-size="48">🌳</text></svg>`,
+                fact: 'Meski berbahaya saat meletus, dalam jangka panjang abu vulkanik membuat tanah di sekitar gunung berapi menjadi sangat subur untuk bertani!',
+                sections: [
+                    { head: '1. Pengertian & Proses Terjadinya Letusan', body: '<p><strong>Gunung meletus</strong> (erupsi) adalah peristiwa keluarnya magma, gas, abu vulkanik, dan bebatuan dari dalam perut bumi menuju permukaan akibat tekanan panas yang sangat kuat di bawah kawah.</p>' },
+                    { head: '2. Material Letusan & Tanda Aktivitas', body: '<p><strong>Material:</strong> abu vulkanik, lava pijar, gas beracun, serta pasir dan kerikil panas.</p><p class="mt-2"><strong>Tanda peningkatan:</strong> gempa vulkanik berulang, suhu kawah meningkat, muncul suara gemuruh, serta hewan-hewan turun gunung.</p>' },
+                    { head: '3. Dampak Positif dan Negatif', body: '<p><strong>Negatif:</strong> gangguan pernapasan akibat abu, kerusakan rumah dan lahan pertanian.</p><p class="mt-2"><strong>Positif:</strong> menyuburkan tanah pertanian dan menyediakan sumber pasir/batu bangunan.</p>' },
+                    { head: '4. Penyelamatan (Sebelum, Saat, Setelah)', body: '<ul class="list-disc pl-5 space-y-1"><li><strong>Sebelum:</strong> siapkan masker dan ketahui jalur evakuasi.</li><li><strong>Saat:</strong> segera menjauhi zona bahaya sesuai arahan petugas, pakai masker dan kacamata pelindung.</li><li><strong>Setelah:</strong> bersihkan abu dari atap dan lindungi sumber air bersih.</li></ul>' }
+                ],
+                miniQuiz: [
+                    { q: 'Perlengkapan utama untuk melindungi pernapasan dari abu vulkanik adalah ....', opts: ['Topi kertas', 'Masker', 'Payung saja'], ans: 1 },
+                    { q: 'Dampak positif jangka panjang dari letusan gunung berapi adalah ....', opts: ['Tanah di sekitarnya menjadi subur', 'Sungai menjadi penuh sampah', 'Udara menjadi gelap selamanya'], ans: 0 }
+                ]
+            },
+            {
+                id: 'sungai',
+                num: 4,
+                icon: '🌊',
+                color: 'from-sky-700 to-cyan-950 border-sky-300',
+                shortTitle: 'Desa dan Sungai',
+                subtitle: 'Banjir',
+                title: 'DESA DAN SUNGAI: BANJIR',
+                svg: `<svg class="w-full h-48 sm:h-56" viewBox="0 0 800 260"><rect width="800" height="260" fill="#bae6fd"/><rect y="175" width="800" height="85" fill="#0284c7"/><path d="M0 175 Q100 155 200 175 T400 175 T600 175 T800 175 V195 H0 Z" fill="#38bdf8"/><text x="120" y="168" font-size="56">🏠</text><text x="330" y="172" font-size="54">🌉</text><text x="580" y="168" font-size="52">🌳</text><text x="230" y="95" font-size="48">🌧️</text><text x="480" y="95" font-size="48">🌧️</text></svg>`,
+                fact: 'Biopori atau lubang resapan air di halaman sekolah dan rumah membantu air hujan meresap ke tanah lebih cepat sehingga mengurangi risiko banjir!',
+                sections: [
+                    { head: '1. Pengertian & Proses Terjadinya Banjir', body: '<p><strong>Banjir</strong> adalah peristiwa meluapnya air yang menggenangi daratan. Banjir terjadi saat curah hujan sangat tinggi sehingga sungai dan selokan tidak mampu menampung serta mengalirkan air.</p>' },
+                    { head: '2. Penyebab Banjir', body: '<ul class="list-disc pl-5 space-y-1"><li>Hujan berintensitas tinggi dan berlangsung lama.</li><li>Saluran drainase tersumbat oleh sampah.</li><li>Penebangan hutan dan berkurangnya daerah resapan air.</li></ul>' },
+                    { head: '3. Dampak Banjir', body: '<p>Merendam rumah dan sekolah, menimbulkan penyakit kulit serta diare akibat air kotor, merusak fasilitas umum, dan mengganggu aktivitas ekonomi warga.</p>' },
+                    { head: '4. Pencegahan & Penyelamatan', body: '<ul class="list-disc pl-5 space-y-1"><li><strong>Siswa bisa membantu:</strong> membuang sampah pada tempatnya, kerja bakti membersihkan selokan, dan menanam pohon.</li><li><strong>Saat banjir:</strong> matikan aliran listrik, evakuasi ke tempat tinggi, jangan bermain di arus banjir.</li></ul>' }
+                ],
+                miniQuiz: [
+                    { q: 'Kegiatan sederhana siswa di sekolah untuk mencegah banjir adalah ....', opts: ['Membuang bungkus jajanan ke selokan', 'Membuang sampah pada tempatnya', 'Menutup saluran air dengan batu'], ans: 1 },
+                    { q: 'Mengapa listrik harus dimatikan saat banjir masuk ke rumah?', opts: ['Agar menghemat biaya', 'Mencegah bahaya tersengat arus listrik', 'Supaya air cepat surut'], ans: 1 }
+                ]
+            },
+            {
+                id: 'pantai',
+                num: 5,
+                icon: '🏖️',
+                color: 'from-blue-700 to-indigo-950 border-blue-300',
+                shortTitle: 'Pantai',
+                subtitle: 'Tsunami',
+                title: 'PANTAI: TSUNAMI',
+                svg: `<svg class="w-full h-48 sm:h-56" viewBox="0 0 800 260"><rect width="800" height="260" fill="#bae6fd"/><path d="M0 155 Q130 95 260 155 T520 175 L520 260 H0 Z" fill="#0369a1"/><path d="M490 260 L580 140 L800 140 V260 Z" fill="#fde68a"/><text x="615" y="140" font-size="50">🏃</text><text x="690" y="135" font-size="54">⛰️</text><text x="530" y="190" font-size="40">🌴</text><text x="120" y="135" font-size="42">🌊</text></svg>`,
+                fact: 'Di tengah laut dalam, gelombang tsunami hanya terlihat kecil tetapi kecepatannya bisa menyamai pesawat terbang! Saat mendekati pantai, gelombangnya menjulang tinggi.',
+                sections: [
+                    { head: '1. Pengertian & Proses Terjadinya Tsunami', body: '<p><strong>Tsunami</strong> adalah gelombang laut raksasa yang terjadi akibat perpindahan massa air laut secara tiba-tiba, paling sering dipicu oleh <strong>gempa bumi kuat di dasar laut</strong>.</p>' },
+                    { head: '2. Tanda-Tanda Alam Tsunami', body: '<ul class="list-disc pl-5 space-y-1"><li>Gempa bumi terasa kuat atau berlangsung lama di daerah pantai.</li><li>Air laut tiba-tiba surut jauh ke tengah.</li><li>Terdengar suara gemuruh keras dari arah laut.</li></ul>' },
+                    { head: '3. Aturan Emas Penyelamatan Tsunami', body: '<p class="bg-rose-100 border-l-4 border-rose-600 p-3 rounded font-bold text-rose-900">⚠️ PENTING: Jika kamu merasakan gempa kuat atau berlangsung lama di dekat pantai, SEGERA menjauh dari pantai menuju tempat tinggi atau jalur evakuasi. JANGAN menunggu ombak terlihat!</p>' },
+                    { head: '4. Sebelum, Saat, dan Setelah', body: '<ul class="list-disc pl-5 space-y-1"><li><strong>Sebelum:</strong> kenali rambu jalur evakuasi tsunami.</li><li><strong>Saat:</strong> lari cepat ke dataran tinggi.</li><li><strong>Setelah:</strong> tunggu pengumuman resmi sebelum kembali ke pantai.</li></ul>' }
+                ],
+                miniQuiz: [
+                    { q: 'Penyebab utama terjadinya tsunami adalah ....', opts: ['Hujan gerimis di pegunungan', 'Gempa bumi kuat di dasar laut', 'Angin sepoi-sepoi sore hari'], ans: 1 },
+                    { q: 'Jika merasakan gempa kuat saat berada di pantai, kita harus ....', opts: ['Menunggu sampai ombak terlihat', 'Segera lari menuju tempat tinggi', 'Bermain air di pinggir pantai'], ans: 1 }
+                ]
+            },
+            {
+                id: 'pos',
+                num: 6,
+                icon: '🏕️',
+                color: 'from-purple-700 to-slate-900 border-purple-300',
+                shortTitle: 'Pos Penjelajah',
+                subtitle: 'Gempa Bumi & Kekeringan',
+                title: 'POS PENJELAJAH: GEMPA BUMI & KEKERINGAN',
+                svg: `<svg class="w-full h-48 sm:h-56" viewBox="0 0 800 260"><rect width="400" height="260" fill="#cbd5e1"/><rect x="400" width="400" height="260" fill="#fef08a"/><text x="165" y="130" font-size="68">🏫</text><text x="115" y="210" font-size="40">⚡🏚️</text><text x="560" y="110" font-size="64">☀️</text><text x="540" y="210" font-size="50">🌵🏜️</text><line x1="400" y1="0" x2="400" y2="260" stroke="#78350f" stroke-width="6" stroke-dasharray="10,8"/></svg>`,
+                fact: 'Tahukah kamu? Menutup keran air saat sedang menyikat gigi dapat menghemat puluhan liter air bersih setiap harinya!',
+                sections: [
+                    { head: 'A. GEMPA BUMI', body: '<p><strong>Gempa bumi</strong> adalah getaran permukaan bumi akibat pelepasan energi dari pergerakan lempeng bumi (gempa tektonik) atau aktivitas gunung api (gempa vulkanik).</p><ul class="list-disc pl-5 mt-2 space-y-1"><li><strong>Di dalam kelas/rumah:</strong> Merunduk, Lindungi kepala di bawah meja yang kuat, dan Bertahan.</li><li><strong>Di luar ruangan:</strong> jauhi gedung, pohon besar, dan tiang listrik.</li><li><strong>Setelah gempa:</strong> keluar dengan tertib dan hindari bangunan yang retak.</li></ul>' },
+                    { head: 'B. KEKERINGAN', body: '<p><strong>Kekeringan</strong> adalah kondisi kekurangan air dalam waktu yang lama akibat musim kemarau panjang dan berkurangnya daerah resapan air.</p><p class="mt-2"><strong>Dampak:</strong> sulit mendapatkan air bersih, tanaman layu, dan gagal panen.</p>' },
+                    { head: 'Kebiasaan Hemat Air untuk Siswa', body: '<ul class="list-disc pl-5 space-y-1"><li>Mematikan keran segera setelah selesai mencuci tangan.</li><li>Menggunakan air secukupnya saat mandi dan menyiram tanaman.</li><li>Melaporkan jika melihat keran atau pipa sekolah yang bocor.</li></ul>' }
+                ],
+                miniQuiz: [
+                    { q: 'Saat gempa bumi terjadi ketika kamu di dalam kelas, posisi paling aman adalah ....', opts: ['Berdiri di dekat kaca jendela', 'Berlindung di bawah meja yang kuat', 'Berebut keluar di tangga'], ans: 1 },
+                    { q: 'Kebiasaan sederhana di sekolah untuk mencegah kekeringan adalah ....', opts: ['Membiarkan keran terus mengalir', 'Mematikan keran setelah dipakai', 'Bermain air bersih di toilet'], ans: 1 }
+                ]
+            }
+        ];
+
+        function renderLocationsGrid() {
+            const grid = document.getElementById('locations-grid');
+            if (!grid) return;
+            const done = getCompletedLocations();
+            const badge = document.getElementById('material-progress-badge');
+            if (badge) badge.textContent = `${done.length} / 6 Selesai`;
+
+            grid.innerHTML = '';
+            materialLocations.forEach(loc => {
+                const isDone = done.includes(loc.id);
+                const card = document.createElement('div');
+                card.className = `bg-gradient-to-br ${loc.color} rounded-3xl p-5 border-4 shadow-xl flex flex-col justify-between transition hover:-translate-y-1`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-game uppercase bg-amber-300 text-amber-950 px-2.5 py-0.5 rounded-full font-bold">Lokasi ${loc.num}</span>
+                            ${isDone ? '<span class="text-xs font-game bg-emerald-400 text-emerald-950 px-2.5 py-0.5 rounded-full font-bold">✅ Selesai</span>' : ''}
+                        </div>
+                        <div class="text-5xl mb-2">${loc.icon}</div>
+                        <h2 class="font-game font-bold text-xl text-white">${loc.shortTitle}</h2>
+                        <p class="text-amber-200 font-semibold text-sm mb-4">${loc.subtitle}</p>
+                    </div>
+                    <button onclick="openMaterialDetail('${loc.id}')" class="btn-3d-green w-full py-2.5 font-game font-bold text-sm sm:text-base cursor-pointer">
+                        📖 Pelajari Materi
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openMaterialDetail(id) {
+            const idx = materialLocations.findIndex(l => l.id === id);
+            if (idx === -1) return;
+            const loc = materialLocations[idx];
+            markLocationDone(loc.id);
+
+            document.getElementById('md-badge').textContent = `Lokasi ${loc.num} dari 6`;
+            document.getElementById('md-title').textContent = loc.title;
+            document.getElementById('md-illustration').innerHTML = loc.svg;
+            document.getElementById('md-fact-text').textContent = loc.fact;
+            document.getElementById('md-fact-text').classList.add('hidden');
+            document.getElementById('md-fact-arrow').textContent = '▼';
+
+            const contentBox = document.getElementById('md-content');
+            contentBox.innerHTML = '';
+            loc.sections.forEach(sec => {
+                const div = document.createElement('div');
+                div.className = 'bg-white/90 rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm';
+                div.innerHTML = `<h3 class="font-game font-bold text-lg sm:text-xl text-amber-900 mb-2">${sec.head}</h3>${sec.body}`;
+                contentBox.appendChild(div);
+            });
+
+            // Mini Tantangan (2 soal latihan)
+            const mqBox = document.getElementById('md-mini-quiz');
+            mqBox.innerHTML = '';
+            loc.miniQuiz.forEach((mq, qi) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'bg-white rounded-xl p-3.5 border border-sky-200';
+                wrap.innerHTML = `<p class="font-bold text-slate-800 text-sm mb-2">${qi + 1}. ${mq.q}</p><div class="grid grid-cols-1 gap-2" id="mq-opts-${qi}"></div><p id="mq-fb-${qi}" class="hidden mt-2 text-xs sm:text-sm font-bold"></p>`;
+                mqBox.appendChild(wrap);
+                const optsDiv = wrap.querySelector(`#mq-opts-${qi}`);
+                mq.opts.forEach((optText, oi) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'text-left px-3 py-2 rounded-lg border-2 border-slate-200 hover:border-sky-400 font-semibold text-xs sm:text-sm cursor-pointer transition';
+                    btn.textContent = optText;
+                    btn.onclick = () => {
+                        const fb = wrap.querySelector(`#mq-fb-${qi}`);
+                        fb.classList.remove('hidden');
+                        if (oi === mq.ans) {
+                            playClickSound(760, 0.08);
+                            fb.className = 'mt-2 text-xs sm:text-sm font-bold text-emerald-700';
+                            fb.textContent = '✅ Hebat! Jawabanmu benar.';
+                        } else {
+                            playClickSound(260, 0.1);
+                            fb.className = 'mt-2 text-xs sm:text-sm font-bold text-rose-700';
+                            fb.textContent = '❌ Kurang tepat, coba baca materinya lagi ya!';
+                        }
+                    };
+                    optsDiv.appendChild(btn);
+                });
+            });
+
+            const nextBtn = document.getElementById('md-next-loc-btn');
+            if (idx < materialLocations.length - 1) {
+                nextBtn.textContent = `Lanjut: ${materialLocations[idx + 1].shortTitle} ➔`;
+                nextBtn.onclick = () => openMaterialDetail(materialLocations[idx + 1].id);
+            } else {
+                nextBtn.textContent = 'Lihat Rangkuman & Masuk Game 🏆';
+                nextBtn.onclick = () => navigateTo('page-material-summary');
+            }
+
+            navigateTo('page-material-detail');
+        }
+
+        function toggleFactBox() {
+            const box = document.getElementById('md-fact-text');
+            const arrow = document.getElementById('md-fact-arrow');
+            const hidden = box.classList.contains('hidden');
+            box.classList.toggle('hidden');
+            arrow.textContent = hidden ? '▲' : '▼';
+            playClickSound(580, 0.06);
+        }
+
+        /* ========================================================
+           MANAJEMEN NAMA SISWA & LOCAL STORAGE
+           ======================================================== */
+        const LS_PLAYER_KEY = 'penjelajah_cilik_player';
+        const LS_SCORES_KEY = 'penjelajah_cilik_scores';
+
+        function getPlayerName() {
+            try { return sessionStorage.getItem(LS_PLAYER_KEY) || ''; } catch (e) { return ''; }
+        }
+        function openArenaWithCheck() {
+            if (!getPlayerName()) {
+                navigateTo('page-player-name');
+            } else {
+                navigateTo('page-arena');
+            }
+        }
+        function savePlayerName() {
+            const input = document.getElementById('player-name-input');
+            const warn = document.getElementById('player-name-warning');
+            const name = input.value.trim();
+            if (!name) {
+                playClickSound(260, 0.12);
+                warn.classList.remove('hidden');
+                return;
+            }
+            warn.classList.add('hidden');
+            try { sessionStorage.setItem(LS_PLAYER_KEY, name); } catch (e) {}
+            playClickSound(720, 0.1);
+            navigateTo('page-arena');
+        }
+
+        function loadScoreRecords() {
+            try {
+                const raw = localStorage.getItem(LS_SCORES_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+        function saveScoreRecord(record) {
+            const list = loadScoreRecords();
+            list.push(record);
+            try { localStorage.setItem(LS_SCORES_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        let activeTimerInterval = null;
+        let activeSeconds = 0;
+        function startTimer(elId) {
+            stopTimer();
+            activeSeconds = 0;
+            const el = document.getElementById(elId);
+            if (el) el.textContent = '⏱ 0s';
+            activeTimerInterval = setInterval(() => {
+                activeSeconds++;
+                if (el) el.textContent = `⏱ ${activeSeconds}s`;
+            }, 1000);
+        }
+        function stopTimer() {
+            if (activeTimerInterval) {
+                clearInterval(activeTimerInterval);
+                activeTimerInterval = null;
+            }
+        }
+
+        /* ========================================================
+           HALAMAN HASIL GAME
+           ======================================================== */
+        function finishGame({ gameName, correct, wrong, totalPoints, maxPoints, replayFn }) {
+            stopTimer();
+            const player = getPlayerName() || 'Penjelajah';
+            const finalScore = Math.round((totalPoints / maxPoints) * 100);
+
+            saveScoreRecord({
+                name: player,
+                game: gameName,
+                correct,
+                wrong,
+                points: totalPoints,
+                score: finalScore,
+                duration: activeSeconds,
+                timestamp: Date.now()
+            });
+
+            document.getElementById('gr-name').textContent = player;
+            document.getElementById('gr-game').textContent = gameName;
+            document.getElementById('gr-correct').textContent = correct;
+            document.getElementById('gr-wrong').textContent = wrong;
+            document.getElementById('gr-points').textContent = `${totalPoints} poin`;
+            document.getElementById('gr-score').textContent = finalScore;
+
+            let msg = 'Terus berlatih ya! Setiap penjelajah hebat memulai dari mencoba!';
+            if (finalScore >= 90) msg = 'LUAR BIASA! Kamu Penjelajah Tanggap Bencana Sejati!';
+            else if (finalScore >= 70) msg = 'Hebat sekali! Pengetahuanmu sudah sangat baik!';
+            else if (finalScore >= 50) msg = 'Bagus! Ayo coba lagi agar skormu semakin tinggi!';
+            document.getElementById('gr-motivation').textContent = msg;
+
+            document.getElementById('gr-replay-btn').onclick = replayFn;
+            playClickSound(880, 0.16);
+            navigateTo('page-game-result');
+        }
+
+        /* ========================================================
+           GAME 1: MISI KILAT (10 SOAL PILIHAN GANDA)
+           ======================================================== */
+        const g1Data = [
+            { q: "Saat kamu sedang belajar di dalam kelas, tiba-tiba lantai terasa bergetar dan lampu bergoyang. Tindakan paling tepat adalah ....", o: ["Berlindung di bawah meja yang kuat dan melindungi kepala", "Berlari berebut di tangga menuju keluar", "Berdiri di dekat jendela kaca", "Diam sambil bermain"], a: 0, exp: "Berlindung di bawah meja yang kuat melindungi kepala dari benda yang jatuh saat gempa." },
+            { q: "Hujan deras turun berjam-jam dan selokan penuh sampah sehingga air meluap ke jalan. Bencana ini disebut ....", o: ["Kekeringan", "Banjir", "Tsunami", "Gempa bumi"], a: 1, exp: "Saluran air tersumbat sampah saat hujan deras menyebabkan air meluap menjadi banjir." },
+            { q: "Setelah terjadi gempa bumi kuat di dekat pantai, air laut tiba-tiba surut jauh. Tindakan yang tepat adalah ....", o: ["Mengambil ikan yang terdampar di pantai", "Berfoto bersama teman di pinggir laut", "Segera berlari menuju tempat yang lebih tinggi", "Menunggu di dalam rumah tepi pantai"], a: 2, exp: "Air laut surut tiba-tiba setelah gempa kuat adalah tanda bahaya tsunami." },
+            { q: "Warga menebang pohon secara liar di lereng bukit. Saat musim hujan tiba, bencana yang paling mungkin terjadi adalah ....", o: ["Tanah longsor", "Kekeringan", "Angin sepoi-sepoi", "Tsunami"], a: 0, exp: "Tanpa akar pohon, tanah di lereng mudah bergerak dan longsor saat hujan deras." },
+            { q: "Gunung berapi di dekat desa mulai mengeluarkan abu vulkanik. Perlengkapan yang wajib dipakai saat berada di luar rumah adalah ....", o: ["Topi pesta", "Masker penutup hidung dan mulut", "Sendal jepit saja", "Baju tipis"], a: 1, exp: "Masker melindungi saluran pernapasan dari abu vulkanik yang berbahaya." },
+            { q: "Pada musim kemarau panjang, sumur warga mengering dan tanaman layu. Peristiwa ini disebut ....", o: ["Banjir bandang", "Tanah longsor", "Kekeringan", "Erupsi"], a: 2, exp: "Kekeringan terjadi akibat kekurangan air dalam waktu yang lama." },
+            { q: "Agar saluran air tidak tersumbat dan mencegah banjir di lingkungan sekolah, kita harus ....", o: ["Membuang sampah di selokan", "Membuang sampah pada tempatnya", "Menutup semua selokan dengan semen", "Menebang pohon di halaman"], a: 1, exp: "Membuang sampah pada tempatnya menjaga aliran air tetap lancar." },
+            { q: "Ketika banjir mulai masuk ke dalam rumah, tindakan keselamatan yang harus segera dilakukan orang tua adalah ....", o: ["Mematikan aliran listrik", "Menyalakan semua televisi", "Memasukkan sampah ke air", "Bermain di dekat kabel listrik"], a: 0, exp: "Mematikan listrik mencegah bahaya tersengat arus listrik saat banjir." },
+            { q: "Apa isi penting yang sebaiknya ada di dalam Tas Siaga Bencana?", o: ["Mainan berat dan bantal besar", "Air minum, makanan tahan lama, senter, peluit, dan P3K", "Baju pesta dan sepatu hak tinggi", "Buku komik sebanyak-banyaknya"], a: 1, exp: "Tas siaga berisi kebutuhan darurat agar mudah bertahan saat evakuasi." },
+            { q: "Saat terjadi gempa bumi dan kamu sudah berada di lapangan terbuka yang luas, sikapmu sebaiknya ....", o: ["Lari masuk ke dalam gedung", "Berdiri di bawah pohon besar yang miring", "Tetap di area terbuka menjauhi bangunan dan tiang listrik", "Mendekati tembok tinggi"], a: 2, exp: "Area terbuka jauh dari bangunan dan tiang adalah tempat paling aman saat gempa." }
+        ];
+        let g1Idx = 0, g1Score = 0, g1Correct = 0, g1Wrong = 0;
+
+        function startGame1() {
+            if (!getPlayerName()) { navigateTo('page-player-name'); return; }
+            g1Idx = 0; g1Score = 0; g1Correct = 0; g1Wrong = 0;
+            navigateTo('page-game1');
+            startTimer('g1-timer-text');
+            renderGame1();
+        }
+        function renderGame1() {
+            const item = g1Data[g1Idx];
+            document.getElementById('g1-score-badge').textContent = `Poin: ${g1Score}`;
+            document.getElementById('g1-progress-text').textContent = `${g1Idx + 1}/10`;
+            document.getElementById('g1-progress-bar').style.width = `${((g1Idx + 1) / 10) * 100}%`;
+            document.getElementById('g1-question').textContent = `${g1Idx + 1}. ${item.q}`;
+            document.getElementById('g1-feedback').classList.add('hidden');
+            document.getElementById('g1-next-btn').classList.add('hidden');
+
+            const box = document.getElementById('g1-options');
+            box.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            item.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-card w-full text-left p-3.5 rounded-xl flex items-center gap-3 cursor-pointer';
+                btn.innerHTML = `<span class="option-badge flex-shrink-0 w-9 h-9 rounded-lg bg-amber-500 text-white font-game font-bold flex items-center justify-center">${letters[i]}</span><span class="font-bold text-slate-800 text-sm sm:text-base">${opt}</span>`;
+                btn.onclick = () => selectGame1(i);
+                box.appendChild(btn);
+            });
+        }
+        function selectGame1(idx) {
+            const item = g1Data[g1Idx];
+            const buttons = document.querySelectorAll('#g1-options button');
+            buttons.forEach(b => b.disabled = true);
+            const fb = document.getElementById('g1-feedback');
+            fb.classList.remove('hidden');
+
+            if (idx === item.a) {
+                g1Score += 10; g1Correct++;
+                playClickSound(760, 0.1);
+                buttons[idx].classList.add('selected');
+                fb.className = 'rounded-2xl p-4 mb-4 border-2 border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-sm sm:text-base';
+                fb.textContent = `✅ Benar! (+10 Poin) ${item.exp}`;
+            } else {
+                g1Wrong++;
+                playClickSound(260, 0.12);
+                fb.className = 'rounded-2xl p-4 mb-4 border-2 border-rose-400 bg-rose-100 text-rose-900 font-bold text-sm sm:text-base';
+                fb.textContent = `❌ Kurang tepat. (+0 Poin) ${item.exp}`;
+            }
+            document.getElementById('g1-score-badge').textContent = `Poin: ${g1Score}`;
+            const nextBtn = document.getElementById('g1-next-btn');
+            nextBtn.textContent = g1Idx === 9 ? 'Lihat Hasil Akhir 🏆' : 'Soal Berikutnya ➔';
+            nextBtn.classList.remove('hidden');
+        }
+        function nextGame1() {
+            if (g1Idx < 9) { g1Idx++; renderGame1(); }
+            else finishGame({ gameName: 'Misi Kilat (Pilihan Ganda)', correct: g1Correct, wrong: g1Wrong, totalPoints: g1Score, maxPoints: 100, replayFn: startGame1 });
+        }
+
+        /* ========================================================
+           GAME 2: DETEKTIF BENCANA (10 PASANGAN MATCHING GAME)
+           ======================================================== */
+        const g2Pairs = [
+            { id: 1, left: '🌍 Gempa bumi', right: 'Getaran permukaan bumi akibat pelepasan energi dari dalam bumi' },
+            { id: 2, left: '🌊 Banjir', right: 'Luapan air yang menggenangi daratan' },
+            { id: 3, left: '⛰️ Tanah longsor', right: 'Pergerakan massa tanah atau batuan menuruni lereng' },
+            { id: 4, left: '🏖️ Tsunami', right: 'Gelombang laut besar yang dapat dipicu gempa bawah laut' },
+            { id: 5, left: '☀️ Kekeringan', right: 'Kekurangan air dalam waktu yang lama' },
+            { id: 6, left: '🌋 Gunung meletus', right: 'Keluarnya magma, lava, dan abu vulkanik dari dalam gunung' },
+            { id: 7, left: '💨 Angin puting beliung', right: 'Angin berputar kencang yang dapat merusak atap rumah' },
+            { id: 8, left: '🎒 Tas Siaga Bencana', right: 'Berisi air minum, makanan, senter, peluit, dan obat P3K' },
+            { id: 9, left: '🌳 Reboisasi', right: 'Menanam pohon kembali untuk mencegah tanah longsor' },
+            { id: 10, left: '😷 Masker', right: 'Alat pelindung pernapasan dari abu vulkanik' }
+        ];
+        let g2SelLeft = null, g2Matched = 0, g2Wrong = 0, g2Score = 0;
+
+        function startGame2() {
+            if (!getPlayerName()) { navigateTo('page-player-name'); return; }
+            g2SelLeft = null; g2Matched = 0; g2Wrong = 0; g2Score = 0;
+            navigateTo('page-game2');
+            startTimer('g1-timer-text');
+            document.getElementById('g2-score-badge').textContent = 'Poin: 0';
+            document.getElementById('g2-matched-count').textContent = 'Cocok: 0/10';
+            document.getElementById('g2-feedback').classList.add('hidden');
+
+            const leftCol = document.getElementById('g2-left-col');
+            const rightCol = document.getElementById('g2-right-col');
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            g2Pairs.forEach(p => {
+                const b = document.createElement('button');
+                b.className = 'match-card w-full p-2.5 rounded-xl font-bold text-slate-900 text-sm text-left cursor-pointer';
+                b.dataset.id = p.id;
+                b.textContent = p.left;
+                b.onclick = () => pickLeftG2(b);
+                leftCol.appendChild(b);
+            });
+
+            const shuffledRight = [...g2Pairs].sort(() => Math.random() - 0.5);
+            shuffledRight.forEach(p => {
+                const b = document.createElement('button');
+                b.className = 'match-card w-full p-2.5 rounded-xl font-semibold text-slate-800 text-xs sm:text-sm text-left cursor-pointer';
+                b.dataset.id = p.id;
+                b.textContent = p.right;
+                b.onclick = () => pickRightG2(b);
+                rightCol.appendChild(b);
+            });
+        }
+        function pickLeftG2(btn) {
+            if (btn.classList.contains('matched')) return;
+            document.querySelectorAll('#g2-left-col .match-card').forEach(el => el.classList.remove('selected'));
+            btn.classList.add('selected');
+            g2SelLeft = btn;
+            playClickSound(540, 0.05);
+        }
+        function pickRightG2(btn) {
+            if (btn.classList.contains('matched') || !g2SelLeft) return;
+            const fb = document.getElementById('g2-feedback');
+            fb.classList.remove('hidden');
+
+            if (btn.dataset.id === g2SelLeft.dataset.id) {
+                btn.classList.add('matched', 'anim-pop');
+                g2SelLeft.classList.remove('selected');
+                g2SelLeft.classList.add('matched', 'anim-pop');
+                g2SelLeft = null;
+                g2Matched++;
+                g2Score += 10;
+                playClickSound(780, 0.1);
+                fb.className = 'mb-3 px-4 py-2 rounded-xl font-bold text-sm text-center border-2 border-emerald-500 bg-emerald-100 text-emerald-900';
+                fb.textContent = '✅ Cocok! (+10 Poin) Kerja bagus, Detektif!';
+                document.getElementById('g2-score-badge').textContent = `Poin: ${g2Score}`;
+                document.getElementById('g2-matched-count').textContent = `Cocok: ${g2Matched}/10`;
+
+                if (g2Matched === 10) {
+                    setTimeout(() => {
+                        finishGame({ gameName: 'Detektif Bencana (Matching)', correct: 10, wrong: g2Wrong, totalPoints: g2Score, maxPoints: 100, replayFn: startGame2 });
+                    }, 550);
+                }
+            } else {
+                g2Wrong++;
+                playClickSound(240, 0.12);
+                fb.className = 'mb-3 px-4 py-2 rounded-xl font-bold text-sm text-center border-2 border-rose-400 bg-rose-100 text-rose-900';
+                fb.textContent = '❌ Belum cocok! Coba pasangkan dengan kartu yang lain ya.';
+                g2SelLeft.classList.remove('selected');
+                g2SelLeft = null;
+            }
+        }
+
+        /* ========================================================
+           GAME 3: BENAR ATAU SALAH (10 PERNYATAAN)
+           ======================================================== */
+        const g3Data = [
+            { s: "Saat terjadi gempa bumi, kita sebaiknya berlindung di bawah meja yang kuat.", a: true, exp: "Benar! Berlindung di bawah meja melindungi kepala dari benda jatuh." },
+            { s: "Membuang sampah ke sungai merupakan salah satu cara mencegah banjir.", a: false, exp: "Salah! Sampah di sungai justru menyumbat aliran air dan menyebabkan banjir." },
+            { s: "Ketika terjadi tsunami, kita harus segera menuju tempat yang lebih tinggi.", a: true, exp: "Benar! Tempat tinggi aman dari terjangan gelombang tsunami." },
+            { s: "Menebang pohon secara berlebihan dapat meningkatkan risiko tanah longsor.", a: true, exp: "Benar! Akar pohon berperan penting menahan tanah di lereng." },
+            { s: "Ketika gunung meletus, kita boleh mendekati kawah untuk melihat lava.", a: false, exp: "Salah! Mendekati kawah sangat berbahaya karena gas beracun, lava, dan abu panas." },
+            { s: "Menghemat air bersih di rumah dapat membantu menghadapi musim kekeringan.", a: true, exp: "Benar! Menghemat air membuat persediaan air bersih lebih tahan lama." },
+            { s: "Saat terjadi banjir, kita boleh bermain di dekat tiang atau kabel listrik.", a: false, exp: "Salah! Air dapat menghantarkan listrik dan membahayakan nyawa." },
+            { s: "Menggunakan masker dapat melindungi pernapasan kita dari abu vulkanik.", a: true, exp: "Benar! Masker menyaring partikel debu dan abu halus dari udara." },
+            { s: "Setelah gempa berhenti, kita sebaiknya langsung berdesakan masuk kembali ke gedung yang retak.", a: false, exp: "Salah! Gedung retak bisa roboh jika terjadi gempa susulan." },
+            { s: "Menyiapkan Tas Siaga Bencana membantu keluarga saat harus mengungsi.", a: true, exp: "Benar! Tas siaga berisi perlengkapan darurat yang mudah dibawa." }
+        ];
+        let g3Idx = 0, g3Score = 0, g3Correct = 0, g3Wrong = 0;
+
+        function startGame3() {
+            if (!getPlayerName()) { navigateTo('page-player-name'); return; }
+            g3Idx = 0; g3Score = 0; g3Correct = 0; g3Wrong = 0;
+            navigateTo('page-game3');
+            startTimer('g3-timer-text');
+            renderGame3();
+        }
+        function renderGame3() {
+            document.getElementById('g3-score-badge').textContent = `Poin: ${g3Score}`;
+            document.getElementById('g3-progress-text').textContent = `${g3Idx + 1}/10`;
+            document.getElementById('g3-progress-bar').style.width = `${((g3Idx + 1) / 10) * 100}%`;
+            document.getElementById('g3-statement').textContent = `${g3Idx + 1}. "${g3Data[g3Idx].s}"`;
+            document.getElementById('g3-buttons').classList.remove('hidden');
+            document.getElementById('g3-feedback').classList.add('hidden');
+            document.getElementById('g3-next-btn').classList.add('hidden');
+        }
+        function answerGame3(choice) {
+            const item = g3Data[g3Idx];
+            document.getElementById('g3-buttons').classList.add('hidden');
+            const fb = document.getElementById('g3-feedback');
+            fb.classList.remove('hidden');
+            if (choice === item.a) {
+                g3Score += 10; g3Correct++;
+                playClickSound(760, 0.1);
+                fb.className = 'rounded-2xl p-4 mb-4 border-2 border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-sm sm:text-base text-left';
+                fb.textContent = `✅ Tepat! (+10 Poin) ${item.exp}`;
+            } else {
+                g3Wrong++;
+                playClickSound(260, 0.12);
+                fb.className = 'rounded-2xl p-4 mb-4 border-2 border-rose-400 bg-rose-100 text-rose-900 font-bold text-sm sm:text-base text-left';
+                fb.textContent = `❌ Kurang tepat. (+0 Poin) ${item.exp}`;
+            }
+            document.getElementById('g3-score-badge').textContent = `Poin: ${g3Score}`;
+            const nb = document.getElementById('g3-next-btn');
+            nb.textContent = g3Idx === 9 ? 'Lihat Hasil Akhir 🏆' : 'Pernyataan Berikutnya ➔';
+            nb.classList.remove('hidden');
+        }
+        function nextGame3() {
+            if (g3Idx < 9) { g3Idx++; renderGame3(); }
+            else finishGame({ gameName: 'Benar atau Salah', correct: g3Correct, wrong: g3Wrong, totalPoints: g3Score, maxPoints: 100, replayFn: startGame3 });
+        }
+
+        /* ========================================================
+           GAME 4: MISI PENYELAMATAN (10 SKENARIO KEPUTUSAN)
+           ======================================================== */
+        const g4Data = [
+            { icon: '🏫', q: 'Kamu sedang berada di sekolah dan terjadi gempa bumi. Temanmu panik dan berlari menuju tangga. Apa tindakan terbaik?', o: ['Mengajak teman berlindung di bawah meja kuat sampai guncangan berhenti', 'Ikut berebut lari di tangga', 'Berdiri di dekat jendela kaca'], a: 0, exp: 'Berlindung di bawah meja jauh lebih aman daripada berebut di tangga saat gedung masih berguncang.' },
+            { icon: '🏖️', q: 'Kamu sedang bermain di pantai, kemudian merasakan gempa kuat. Apa yang harus kamu lakukan?', o: ['Tetap bermain pasir sambil menunggu', 'Segera menjauh dari pantai menuju tempat lebih tinggi', 'Berdiri di pinggir air untuk melihat ombak'], a: 1, exp: 'Gempa kuat di pantai dapat memicu tsunami, jadi harus segera evakuasi ke tempat tinggi.' },
+            { icon: '🌊', q: 'Hujan deras berlangsung lama dan air sungai mulai naik. Keluargamu masih berada di rumah. Apa keputusanmu?', o: ['Mengajak keluarga waspada, siapkan tas siaga, dan siap mengungsi', 'Tidur nyenyak tanpa peduli', 'Pergi bermain air di tepi sungai'], a: 0, exp: 'Kesiapsiagaan lebih awal membantu keluarga selamat sebelum air masuk lebih tinggi.' },
+            { icon: '⛰️', q: 'Kamu melihat retakan tanah di lereng dekat rumah saat musim hujan. Apa tindakan yang paling tepat?', o: ['Bermain di atas retakan tanah tersebut', 'Segera melapor kepada orang tua dan aparat desa agar waspada longsor', 'Menyiram retakan dengan air'], a: 1, exp: 'Retakan tanah di lereng adalah tanda awal potensi tanah longsor.' },
+            { icon: '🌋', q: 'Abu vulkanik mulai turun di sekitar tempat tinggalmu. Apa perlindungan yang harus digunakan?', o: ['Masker dan kacamata pelindung saat terpaksa di luar rumah', 'Tidak memakai pelindung apa pun', 'Menghirup abu untuk melihat baunya'], a: 0, exp: 'Masker dan kacamata melindungi pernapasan dan mata dari iritasi abu vulkanik.' },
+            { icon: '☀️', q: 'Persediaan air di rumah mulai berkurang karena kekeringan. Bagaimana cara menghemat air?', o: ['Membiarkan keran menyala terus', 'Mematikan keran setelah dipakai dan menggunakan air seperlunya', 'Mencuci mainan setiap jam dengan air bersih'], a: 1, exp: 'Penggunaan air yang bijak membantu menjaga persediaan air bersih.' },
+            { icon: '🚸', q: 'Kamu melihat seseorang ingin menyeberangi jalan yang sedang terendam banjir deras. Apa saranmu?', o: ['Menyuruhnya berlari secepat mungkin di arus', 'Menyarankannya tidak menyeberang dan mencari jalur aman yang lebih tinggi', 'Membiarkannya tanpa mengingatkan'], a: 1, exp: 'Arus banjir bisa menyembunyikan lubang atau menyeret orang dengan cepat.' },
+            { icon: '📱', q: 'Kamu mendengar informasi tentang bencana dari media sosial yang belum jelas sumbernya. Apa yang harus dilakukan?', o: ['Langsung menyebarkannya ke semua grup agar panik', 'Memeriksa kebenaran informasi dari sumber resmi seperti BMKG/BNPB', 'Mempercayainya begitu saja'], a: 1, exp: 'Selalu cek berita dari sumber resmi agar tidak menyebarkan kabar bohong (hoaks).' },
+            { icon: '🏚️', q: 'Setelah gempa berhenti, temanmu ingin langsung masuk kembali ke gedung. Apa yang harus kamu sarankan?', o: ['Menunggu dulu di area terbuka dan memastikan bangunan aman dari retakan', 'Langsung berlari masuk ke dalam kelas', 'Melompat-lompat di dalam gedung'], a: 0, exp: 'Gempa susulan dapat merobohkan bangunan yang sudah rusak atau retak.' },
+            { icon: '🚨', q: 'Kamu berada di wilayah rawan bencana dan menerima peringatan evakuasi. Bagaimana tindakanmu?', o: ['Mengikuti arahan petugas menuju titik kumpul aman dengan tertib', 'Menolak pergi dan tetap tinggal sendiri', 'Bersembunyi di bawah tempat tidur'], a: 0, exp: 'Mengikuti jalur dan arahan petugas mempercepat proses penyelamatan diri.' }
+        ];
+        let g4Idx = 0, g4Score = 0, g4Correct = 0, g4Wrong = 0;
+
+        function startGame4() {
+            if (!getPlayerName()) { navigateTo('page-player-name'); return; }
+            g4Idx = 0; g4Score = 0; g4Correct = 0; g4Wrong = 0;
+            navigateTo('page-game4');
+            startTimer('g4-timer-text');
+            renderGame4();
+        }
+        function renderGame4() {
+            const item = g4Data[g4Idx];
+            document.getElementById('g4-score-badge').textContent = `Poin: ${g4Score}`;
+            document.getElementById('g4-progress-text').textContent = `Skenario ${g4Idx + 1}/10`;
+            document.getElementById('g4-progress-bar').style.width = `${((g4Idx + 1) / 10) * 100}%`;
+            document.getElementById('g4-icon').textContent = item.icon;
+            document.getElementById('g4-scenario').textContent = item.q;
+            document.getElementById('g4-feedback').classList.add('hidden');
+            document.getElementById('g4-next-btn').classList.add('hidden');
+
+            const box = document.getElementById('g4-options');
+            box.innerHTML = '';
+            item.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-card w-full text-left p-3.5 rounded-xl flex items-center gap-3 cursor-pointer';
+                btn.innerHTML = `<span class="option-badge flex-shrink-0 w-9 h-9 rounded-lg bg-rose-500 text-white font-game font-bold flex items-center justify-center">${i + 1}</span><span class="font-bold text-slate-800 text-sm sm:text-base">${opt}</span>`;
+                btn.onclick = () => selectGame4(i);
+                box.appendChild(btn);
+            });
+        }
+        function selectGame4(idx) {
+            const item = g4Data[g4Idx];
+            const buttons = document.querySelectorAll('#g4-options button');
+            buttons.forEach(b => b.disabled = true);
+            const fb = document.getElementById('g4-feedback');
+            fb.classList.remove('hidden');
+
+            if (idx === item.a) {
+                g4Score += 10; g4Correct++;
+                playClickSound(760, 0.1);
+                buttons[idx].classList.add('selected');
+                fb.className = 'rounded-2xl p-4 mb-4 border-2 border-emerald-500 bg-emerald-100 text-emerald-900 font-bold text-sm sm:text-base';
+                fb.textContent = `✅ Keputusan Terbaik! (+10 Poin) ${item.exp}`;
+            } else {
+                g4Wrong++;
+                playClickSound(260, 0.12);
+                fb.className = 'rounded-2xl p-4 mb-4 border-2 border-rose-400 bg-rose-100 text-rose-900 font-bold text-sm sm:text-base';
+                fb.textContent = `❌ Kurang tepat. (+0 Poin) ${item.exp}`;
+            }
+            document.getElementById('g4-score-badge').textContent = `Poin: ${g4Score}`;
+            const nb = document.getElementById('g4-next-btn');
+            nb.textContent = g4Idx === 9 ? 'Lihat Hasil Akhir 🏆' : 'Skenario Berikutnya ➔';
+            nb.classList.remove('hidden');
+        }
+        function nextGame4() {
+            if (g4Idx < 9) { g4Idx++; renderGame4(); }
+            else finishGame({ gameName: 'Misi Penyelamatan', correct: g4Correct, wrong: g4Wrong, totalPoints: g4Score, maxPoints: 100, replayFn: startGame4 });
+        }
+
+        /* ========================================================
+           PAPAN PERINGKAT & HASIL BELAJAR (TANPA DATA PALSU)
+           ======================================================== */
+        function renderLeaderboard() {
+            const records = loadScoreRecords();
+            const map = {};
+            records.forEach(r => {
+                if (!map[r.name]) map[r.name] = { name: r.name, games: new Set(), totalPoints: 0, totalDuration: 0 };
+                map[r.name].games.add(r.game);
+                map[r.name].totalPoints += r.points;
+                map[r.name].totalDuration += (r.duration || 0);
+            });
+            const ranked = Object.values(map).sort((a, b) => {
+                if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+                return a.totalDuration - b.totalDuration;
+            });
+
+            const podium = document.getElementById('lb-podium');
+            const tbody = document.getElementById('lb-table-body');
+            podium.innerHTML = '';
+            tbody.innerHTML = '';
+
+            if (ranked.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-slate-500">Belum ada data peringkat. Ayo mainkan game terlebih dahulu!</td></tr>';
+                return;
+            }
+
+            const medals = ['🥇 Juara 1', '🥈 Juara 2', '🥉 Juara 3'];
+            const colors = ['from-yellow-200 to-amber-300 border-amber-500', 'from-slate-200 to-slate-300 border-slate-500', 'from-orange-200 to-amber-200 border-orange-500'];
+            ranked.slice(0, 3).forEach((s, i) => {
+                const card = document.createElement('div');
+                card.className = `bg-gradient-to-br ${colors[i]} border-4 rounded-2xl p-4 text-center shadow`;
+                card.innerHTML = `<div class="font-game font-bold text-lg">${medals[i]}</div><div class="font-game font-bold text-slate-900 truncate">${s.name}</div><div class="text-sm font-bold text-amber-900">${s.totalPoints} Poin</div>`;
+                podium.appendChild(card);
+            });
+
+            ranked.forEach((s, i) => {
+                const tr = document.createElement('tr');
+                const rankBadge = i === 0 ? '🥇 1' : i === 1 ? '🥈 2' : i === 2 ? '🥉 3' : (i + 1);
+                tr.innerHTML = `<td class="p-3 text-center">${rankBadge}</td><td class="p-3">${s.name}</td><td class="p-3 text-xs sm:text-sm text-slate-600">${Array.from(s.games).join(', ')}</td><td class="p-3 text-center text-emerald-700 font-game">${s.totalPoints}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderLearningResults() {
+            const records = loadScoreRecords().slice().reverse();
+            const tbody = document.getElementById('lr-table-body');
+            tbody.innerHTML = '';
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada riwayat hasil belajar.</td></tr>';
+                return;
+            }
+            records.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td class="p-3">${r.name}</td><td class="p-3 text-sky-800">${r.game}</td><td class="p-3 text-center text-emerald-600">${r.correct}</td><td class="p-3 text-center text-rose-600">${r.wrong}</td><td class="p-3 text-center font-game text-amber-700">${r.points}</td><td class="p-3 text-center text-slate-600">${r.duration || 0}s</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openClearConfirm() {
+            document.getElementById('clear-confirm-modal').classList.remove('hidden');
+        }
+        function closeClearConfirm() {
+            document.getElementById('clear-confirm-modal').classList.add('hidden');
+        }
+        function confirmClearLeaderboard() {
+            try { localStorage.removeItem(LS_SCORES_KEY); } catch (e) {}
+            closeClearConfirm();
+            renderLeaderboard();
+            playClickSound(400, 0.1);
+        }
+
+        function previewDeveloperPhoto(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('dev-photo-img');
+                if (img) img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
